@@ -39,12 +39,12 @@
                             @endif
 
                             <div class="relative z-10 mt-6 flex flex-col gap-2 sm:mt-9 sm:flex-row sm:flex-wrap sm:gap-3" data-blur-reveal data-blur-duration="0.75" data-blur-delay="0.28" data-blur-y="14" data-blur-pixels="8">
-                                <a href="{{ route('shop.index') }}" class="group inline-flex min-h-12 max-w-full w-full items-center justify-between gap-3 home-hero-primary rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90 sm:w-auto sm:justify-center sm:px-6 sm:tracking-widest">
+                                <a href="{{ route('shop.index') }}" class="group inline-flex min-h-12 max-w-full w-full items-center justify-center gap-3 home-hero-primary rounded-full px-5 py-2 text-center text-xs font-semibold uppercase tracking-wider transition hover:opacity-90 sm:w-auto sm:px-6 sm:tracking-widest">
                                     <span data-home-field="primary_button">{{ $copy['primary_button'] }}</span>
                                     <x-lucide-arrow-right class="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
                                 </a>
 
-                                <a href="{{ route('where-to-buy') }}" class="inline-flex min-h-12 max-w-full w-full items-center justify-center home-hero-secondary rounded-full px-5 py-2 text-xs font-semibold uppercase tracking-wider transition hover:opacity-90 sm:w-auto sm:px-6 sm:tracking-widest">
+                                <a href="{{ route('where-to-buy') }}" class="inline-flex min-h-12 max-w-full w-full items-center justify-center home-hero-secondary rounded-full px-5 py-2 text-center text-xs font-semibold uppercase tracking-wider transition hover:opacity-90 sm:w-auto sm:px-6 sm:tracking-widest">
                                     <span data-home-field="secondary_button">{{ $copy['secondary_button'] }}</span>
                                 </a>
                             </div>
