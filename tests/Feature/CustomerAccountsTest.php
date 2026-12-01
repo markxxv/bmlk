@@ -500,10 +500,13 @@ class CustomerAccountsTest extends TestCase
         $user = User::query()->create(['name' => 'Influenceuse', 'email' => 'influenceuse@example.com']);
         $user->forceFill([
             'is_influencer' => true,
-            'email_verified_at' => now(),
+            'email_verified_at' => null,
             'influencer_code' => 'BMLOVER',
             'influencer_discount' => 30,
         ])->save();
+
+        $this->get(route('api.promo', ['code' => 'bmlover']))
+            ->assertOk()->assertJsonPath('percent', 30);
 
         $category = Category::query()->create(['name' => ['fr' => 'Gels']]);
         $product = Product::query()->create([

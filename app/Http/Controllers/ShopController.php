@@ -381,7 +381,7 @@ class ShopController extends Controller
         $promoCode = Str::upper(trim((string) ($validated['promo_code'] ?? '')));
         $influencer = $promoCode !== ''
             ? User::query()->where('influencer_code', $promoCode)->where('is_influencer', true)
-                ->whereNotNull('email_verified_at')->first()
+                ->first()
             : null;
 
         if ($promoCode !== '' && ! $influencer) {
@@ -512,7 +512,6 @@ class ShopController extends Controller
         $influencer = User::query()
             ->where('influencer_code', Str::upper($code))
             ->where('is_influencer', true)
-            ->whereNotNull('email_verified_at')
             ->first();
 
         if (! $influencer) {
