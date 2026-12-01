@@ -85,6 +85,25 @@ class HomepageRitualProducts extends Component
         }
     }
 
+    public function reorder(array $ids): void
+    {
+        $current = $this->selected;
+
+        // Only accept a permutation of the current selection, never new IDs.
+        if (count($ids) !== count($current) || ! array_is_list($ids)
+            || collect($ids)->contains(fn ($id) => ! is_int($id))) {
+            return;
+        }
+
+        $sorted = $ids;
+        sort($sorted);
+        sort($current);
+
+        if ($sorted === $current) {
+            $this->selected = $ids;
+        }
+    }
+
     public function publish(): void
     {
         $available = Selection::products($this->selected)->modelKeys();

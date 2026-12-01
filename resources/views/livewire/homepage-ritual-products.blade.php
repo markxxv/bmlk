@@ -19,16 +19,36 @@
                 </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-5">
+            @if ($preview->count() > 1)
+                <p class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                    <x-lucide-grip-vertical class="h-4 w-4 shrink-0" />
+                    Drag the handle on a product to change its position.
+                </p>
+            @endif
+
+            <div
+                x-data
+                x-sortable
+                data-sortable-animation-duration="280"
+                x-on:end.stop="if ($event.oldDraggableIndex !== $event.newDraggableIndex) $wire.reorder($el.sortable.toArray().map(Number))"
+                class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:gap-5 [&_.fi-sortable-ghost]:opacity-40"
+            >
                 @foreach ($preview as $product)
-                    <article wire:key="ritual-preview-{{ $product->id }}" class="min-w-0 overflow-hidden rounded-xl bg-gray-50 dark:bg-white/5">
+                    <article wire:key="ritual-preview-{{ $product->id }}" x-sortable-item="{{ $product->id }}" class="min-w-0 overflow-hidden rounded-xl bg-gray-50 dark:bg-white/5">
                         <div class="relative aspect-square overflow-hidden rounded-xl bg-gray-100 dark:bg-white/5">
                             @if ($image = $product->storefrontImageUrl('card'))
                                 <img src="{{ $image }}" alt="{{ $product->name }}" class="h-full w-full object-cover" loading="lazy">
                             @else
                                 <div class="flex h-full items-center justify-center text-gray-400"><x-lucide-image class="h-8 w-8" /></div>
                             @endif
-                            <div class="absolute left-2 top-2 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-gray-900 shadow-sm">{{ $loop->iteration }}</div>
+                            <div class="absolute left-2 top-2 flex items-center gap-1">
+                                @if ($preview->count() > 1)
+                                    <button type="button" x-sortable-handle aria-label="Drag to reorder product" title="Drag to reorder" class="flex h-9 w-9 touch-none cursor-grab select-none items-center justify-center rounded-full bg-white text-gray-800 shadow-sm transition hover:bg-gray-100 active:cursor-grabbing">
+                                        <x-lucide-grip-vertical class="h-5 w-5" />
+                                    </button>
+                                @endif
+                                <span class="rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-gray-900 shadow-sm">{{ $loop->iteration }}</span>
+                            </div>
                             <button type="button" wire:click="remove({{ $product->id }})" wire:loading.attr="disabled" title="Remove from homepage selection" class="absolute right-2 top-2 flex items-center gap-1 rounded-full bg-white px-2.5 py-1.5 text-xs font-semibold text-red-600 shadow-sm hover:bg-red-50">
                                 <x-lucide-x class="h-4 w-4" /> Remove
                             </button>

@@ -98,6 +98,39 @@ class HomepageRitualProductsTest extends TestCase
         ], Selection::ids());
     }
 
+    public function test_drag_reorder_accepts_only_a_permutation_and_publishes_in_order(): void
+    {
+        $first = $this->product('drag-first');
+        $second = $this->product('drag-second');
+        $third = $this->product('drag-third');
+        $other = $this->product('drag-other');
+        $this->actingAs(User::factory()->create(['is_admin' => true]));
+        $this->withoutVite();
+
+        $original = [$first->id, $second->id, $third->id];
+        Selection::save($original);
+
+        $component = Livewire::test(HomepageRitualProducts::class)
+            ->assertSee('x-sortable-item', false)
+            ->assertSee('x-sortable-handle', false);
+
+        foreach ([
+            [$first->id, $first->id, $third->id],
+            [$other->id, $second->id, $third->id],
+            [$first->id, $second->id],
+            [(string) $first->id, $second->id, $third->id],
+        ] as $invalid) {
+            $component->call('reorder', $invalid)->assertSet('selected', $original);
+        }
+
+        $ordered = [$third->id, $first->id, $second->id];
+        $component->call('reorder', $ordered)->assertSet('selected', $ordered);
+        $this->assertSame($original, Selection::ids());
+
+        $component->call('publish')->assertHasNoErrors();
+        $this->assertSame($ordered, Selection::ids());
+    }
+
     public function test_storage_rejects_duplicate_inactive_and_excess_products(): void
     {
         $active = $this->product('active-gel');
