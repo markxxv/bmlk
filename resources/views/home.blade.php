@@ -9,12 +9,14 @@
     @endpush
     <x-home-hero :settings="$homepage" :copy="$heroCopy" />
 
+    @if ($coffrets->isNotEmpty())
+    @php($threeCoffrets = $coffrets->count() === 3 && $coffrets->every(fn ($product) => (int) $product->category_id === 7))
     <section id="coffrets" class="overflow-hidden px-3 py-16 sm:px-5 sm:py-20 lg:px-8 lg:py-28">
         <div class="mx-auto max-w-[1560px]">
             <div class="grid gap-6 lg:grid-cols-2 lg:items-end">
                 <div>
                     <p class="text-xs font-semibold uppercase tracking-widest text-bmlk-brand" data-reveal data-reveal-y="10" data-reveal-duration="0.7">
-                        {{ __('Coffrets BLACK MILK') }}
+                        {{ $threeCoffrets ? __('Coffrets BLACK MILK') : __('Sélection BLACK MILK') }}
                     </p>
 
                     <h2 class="mt-4 font-serif text-4xl font-medium leading-none tracking-tight text-zinc-900 sm:text-5xl lg:text-6xl" data-reveal-title data-reveal-title-duration="1" data-reveal-title-stagger="0.08">
@@ -25,7 +27,7 @@
                 </div>
 
                 <p class="max-w-xl text-base leading-7 text-zinc-600 lg:justify-self-end lg:text-lg" data-reveal data-reveal-y="16" data-reveal-duration="0.8" data-reveal-delay="0.16">
-                    {{ __('Trois coffrets pensés pour chaque étape : débuter, renouveler vos favoris ou profiter d’une offre exclusive.') }}
+                    {{ $threeCoffrets ? __('Trois coffrets pensés pour chaque étape : débuter, renouveler vos favoris ou profiter d’une offre exclusive.') : __('Découvrez les produits professionnels BLACK MILK pour la manucure : gels, bases, tops, soins, outils, accessoires et coffrets.') }}
                 </p>
             </div>
 
@@ -109,6 +111,7 @@
             </div>
         </div>
     </section>
+    @endif
 
     <section class="px-3 pb-16 sm:px-5 sm:pb-20 lg:px-8 lg:pb-24">
         <div class="mx-auto max-w-[1560px] overflow-hidden rounded-3xl bg-[#DDA1AA]">

@@ -10,6 +10,7 @@ use App\Models\Product;
 use App\Models\Representative;
 use App\Support\HomepageBenefitIcons;
 use App\Support\HomepageSettings;
+use App\Support\HomepageRitualProducts;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -22,12 +23,7 @@ class FrontController extends Controller
 {
     public function home(): View
     {
-        $coffrets = Product::query()
-            ->where('category_id', 7)
-            ->where('active', true)
-            ->with('media')
-            ->orderBy('id')
-            ->get();
+        $coffrets = HomepageRitualProducts::products();
 
         $categories = Category::query()
             ->whereKeyNot(7)

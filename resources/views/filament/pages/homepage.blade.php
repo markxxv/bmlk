@@ -18,4 +18,6 @@
 
         {{ $this->form }}
     </form>
+
+    <livewire:homepage-ritual-products />
 </x-filament-panels::page>
