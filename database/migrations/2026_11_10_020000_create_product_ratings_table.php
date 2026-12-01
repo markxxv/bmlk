@@ -16,6 +16,7 @@ return new class extends Migration
             $table->unsignedInteger('order_item_index');
             $table->string('product_name');
             $table->unsignedTinyInteger('rating');
+            $table->text('comment')->nullable();
             $table->timestamps();
 
             $table->unique(['order_id', 'order_item_index']);

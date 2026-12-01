@@ -32,6 +32,7 @@ class ProductRatingResource extends Resource
                 TextColumn::make('product_id')->label('Product ID')->sortable(),
                 TextColumn::make('rating')->label('Rating')->suffix(' / 5')->sortable()
                     ->badge()->color(fn (int $state): string => $state <= 2 ? 'danger' : ($state === 3 ? 'warning' : 'success')),
+                TextColumn::make('comment')->label('Comment')->limit(80)->wrap()->placeholder('—'),
                 TextColumn::make('order.order_number')->label('Order')->searchable(),
                 TextColumn::make('order.user.email')->label('Customer')->searchable()->placeholder('—'),
                 TextColumn::make('created_at')->label('Submitted')->dateTime('d M Y, H:i')->sortable(),

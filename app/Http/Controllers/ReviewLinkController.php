@@ -47,9 +47,11 @@ class ReviewLinkController extends Controller
         $data = $request->validate([
             'ratings' => ['required', 'array', 'min:1'],
             'ratings.*' => ['nullable', 'integer', 'between:1,5'],
+            'comments' => ['sometimes', 'array'],
+            'comments.*' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $writer->save($link->order, $data['ratings'], tokenHash: hash('sha256', $token));
+        $writer->save($link->order, $data['ratings'], $data['comments'] ?? [], tokenHash: hash('sha256', $token));
 
         return redirect()->route('reviews.show', ['token' => $token])
             ->with('success', __('Vos évaluations ont été enregistrées. Merci !'));

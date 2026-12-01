@@ -14,9 +14,9 @@ class ProductRatingWriter
      * Either an authenticated order owner or a valid email-link holder may
      * save ratings. Both paths enforce identical validation and order locks.
      */
-    public function save(Order $order, array $ratings, ?int $userId = null, ?string $tokenHash = null): void
+    public function save(Order $order, array $ratings, array $comments = [], ?int $userId = null, ?string $tokenHash = null): void
     {
-        DB::transaction(function () use ($order, $ratings, $userId, $tokenHash): void {
+        DB::transaction(function () use ($order, $ratings, $comments, $userId, $tokenHash): void {
             $locked = Order::query()->lockForUpdate()->findOrFail($order->id);
 
             if ($userId !== null) {
@@ -54,13 +54,22 @@ class ProductRatingWriter
                 $productId = (int) $item['product_id'];
                 $exists = Product::withTrashed()->whereKey($productId)->exists();
 
+                $attributes = [
+                    'product_id' => $exists ? $productId : null,
+                    'product_name' => mb_substr((string) ($item['name'] ?? __('Produit')), 0, 255),
+                    'rating' => (int) $rating,
+                ];
+
+                // Omitted comments preserve earlier feedback; an explicitly
+                // empty textarea clears it. Only the matching order line is changed.
+                if (array_key_exists($index, $comments)) {
+                    $comment = trim((string) $comments[$index]);
+                    $attributes['comment'] = $comment === '' ? null : $comment;
+                }
+
                 $locked->ratings()->updateOrCreate(
                     ['order_item_index' => (int) $index],
-                    [
-                        'product_id' => $exists ? $productId : null,
-                        'product_name' => mb_substr((string) ($item['name'] ?? __('Produit')), 0, 255),
-                        'rating' => (int) $rating,
-                    ],
+                    $attributes,
                 );
 
                 $saved++;

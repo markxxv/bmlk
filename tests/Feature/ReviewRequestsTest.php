@@ -53,10 +53,12 @@ class ReviewRequestsTest extends TestCase
 
         $this->post(route('reviews.store', ['token' => $token]), [
             'ratings' => [0 => 5],
+            'comments' => [0 => '  Livraison parfaite  '],
         ])->assertRedirect(route('reviews.show', ['token' => $token]));
 
         $this->assertDatabaseHas('product_ratings', [
             'order_id' => $order->id, 'order_item_index' => 0, 'rating' => 5,
+            'comment' => 'Livraison parfaite',
         ]);
         $this->assertGuest();
         $this->get($mail->reviewUrl)->assertOk()->assertSee('Tous les produits ont été évalués');

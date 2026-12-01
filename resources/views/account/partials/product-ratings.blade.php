@@ -41,8 +41,11 @@
                         $image = $product
                             ? $product->storefrontImageUrl('thumb')
                             : (string) data_get($item, 'image', '');
+                        $comment = old('comments.'.$index, $savedRatings->get($index)?->comment ?? '');
+                        $commentExpanded = filled($comment);
                     @endphp
-                    <div class="flex min-w-0 flex-col gap-3 py-4 first:pt-0 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
+                    <div class="py-4 first:pt-0" x-data="{ commentOpen: @js($commentExpanded) }">
+                        <div class="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-5">
                         <div class="flex w-full min-w-0 items-center gap-3 sm:w-auto sm:flex-1">
                             <div class="size-16 shrink-0 overflow-hidden rounded-xl bg-bmlk-page"
                                 x-data="{ imageError: false }">
@@ -82,7 +85,36 @@
                                 </button>
                             @endfor
                         </div>
-                        <input type="hidden" name="ratings[{{ $index }}]" :value="scores[{{ $index }}] ?? ''">
+                            <input type="hidden" name="ratings[{{ $index }}]" :value="scores[{{ $index }}] ?? ''">
+                        </div>
+
+                        @if ($ratingsReadOnly)
+                            @if (filled($comment))
+                                <p class="mt-3 whitespace-pre-line break-words text-sm leading-6 text-zinc-600">{{ $comment }}</p>
+                            @endif
+                        @else
+                            <div class="mt-2 sm:text-right">
+                                <button type="button" @click="commentOpen = !commentOpen"
+                                    :aria-expanded="commentOpen.toString()"
+                                    class="inline-flex items-center gap-1.5 rounded-lg py-1 text-xs font-medium text-bmlk-brand transition hover:opacity-70">
+                                    <x-lucide-message-square class="size-3.5" aria-hidden="true" />
+                                    {{ __('Commentaire (facultatif)') }}
+                                    <x-lucide-chevron-down class="size-3.5 transition-transform" x-bind:class="commentOpen ? 'rotate-180' : ''" aria-hidden="true" />
+                                </button>
+                            </div>
+                            <div x-show="commentOpen" x-cloak class="mt-2">
+                                <label for="rating-comment-{{ $order->id }}-{{ $index }}" class="sr-only">
+                                    {{ __('Votre avis sur :product (facultatif)', ['product' => data_get($item, 'name')]) }}
+                                </label>
+                                <textarea id="rating-comment-{{ $order->id }}-{{ $index }}"
+                                    name="comments[{{ $index }}]" rows="2" maxlength="2000"
+                                    placeholder="{{ __('Votre avis sur ce produit (facultatif)') }}"
+                                    class="block w-full resize-y rounded-xl bg-bmlk-page px-4 py-3 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-2 focus:outline-offset-2 focus:outline-bmlk-brand">{{ $comment }}</textarea>
+                                @error('comments.'.$index)
+                                    <p class="mt-1 text-xs text-red-600" role="alert">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        @endif
                     </div>
                 @endforeach
             </div>

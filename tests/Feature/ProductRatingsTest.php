@@ -101,11 +101,12 @@ class ProductRatingsTest extends TestCase
 
         $this->actingAs($buyer)->post(route('account.ratings.store', $order), [
             'ratings' => [0 => 2, 1 => ''],
+            'comments' => [0 => '  Agréable à utiliser  '],
         ])->assertRedirect();
 
         $this->assertDatabaseHas('product_ratings', [
             'order_id' => $order->id, 'product_id' => $first->id,
-            'order_item_index' => 0, 'rating' => 2,
+            'order_item_index' => 0, 'rating' => 2, 'comment' => 'Agréable à utiliser',
         ]);
         $this->get(route('account.index'))->assertOk()
             ->assertSee('Évaluez vos produits')->assertSee('1 sur 2 notés');
@@ -118,8 +119,48 @@ class ProductRatingsTest extends TestCase
         $this->post(route('account.ratings.store', $order), ['ratings' => [0 => 4]])->assertRedirect();
         $this->assertDatabaseCount('product_ratings', 2);
         $this->assertDatabaseHas('product_ratings', [
-            'order_id' => $order->id, 'order_item_index' => 0, 'rating' => 4,
+            'order_id' => $order->id, 'order_item_index' => 0, 'rating' => 4, 'comment' => 'Agréable à utiliser',
         ]);
+    }
+
+    public function test_optional_comment_can_be_added_updated_cleared_and_validated(): void
+    {
+        $buyer = User::factory()->create();
+        $order = $this->order($buyer, [$this->product()], ['status' => 'completed']);
+        $this->actingAs($buyer);
+
+        $this->get(route('account.order', $order))
+            ->assertOk()->assertSee('Commentaire (facultatif)');
+
+        $this->post(route('account.ratings.store', $order), [
+            'ratings' => [0 => 5],
+            'comments' => [0 => '  Très agréable !  '],
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('product_ratings', [
+            'order_id' => $order->id, 'order_item_index' => 0,
+            'rating' => 5, 'comment' => 'Très agréable !',
+        ]);
+
+        $this->get(route('account.order', $order))
+            ->assertOk()->assertSee('Très agréable !');
+
+        $this->post(route('account.ratings.store', $order), [
+            'ratings' => [0 => 4],
+            'comments' => [0 => str_repeat('a', 2001)],
+        ])->assertSessionHasErrors('comments.0');
+
+        $this->post(route('account.ratings.store', $order), [
+            'ratings' => [0 => 4],
+            'comments' => [0 => ''],
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('product_ratings', [
+            'order_id' => $order->id, 'order_item_index' => 0,
+            'rating' => 4, 'comment' => null,
+        ]);
+
+        $this->assertDatabaseCount('product_ratings', 1);
     }
 
     public function test_unknown_lines_and_foreign_orders_are_rejected(): void
@@ -216,7 +257,8 @@ class ProductRatingsTest extends TestCase
             ->assertOk()
             ->assertSee('Évaluez vos produits')
             ->assertSee('Aperçu administrateur')
-            ->assertDontSee('Enregistrer mes notes');
+            ->assertDontSee('Enregistrer mes notes')
+            ->assertDontSee('Commentaire (facultatif)');
 
         $this->get(route('account.order', $order))
             ->assertOk()

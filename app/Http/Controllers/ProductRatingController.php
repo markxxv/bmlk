@@ -16,9 +16,11 @@ class ProductRatingController extends Controller
         $data = $request->validate([
             'ratings' => ['required', 'array', 'min:1'],
             'ratings.*' => ['nullable', 'integer', 'between:1,5'],
+            'comments' => ['sometimes', 'array'],
+            'comments.*' => ['nullable', 'string', 'max:2000'],
         ]);
 
-        $writer->save($order, $data['ratings'], userId: (int) $request->user()->id);
+        $writer->save($order, $data['ratings'], $data['comments'] ?? [], userId: (int) $request->user()->id);
 
         return back()->with('success', __('Vos évaluations ont été enregistrées.'));
     }
