@@ -312,15 +312,17 @@ class CustomerAccountsTest extends TestCase
         $this->get(route('password.reset', ['token' => 'example', 'email' => $user->email]))
             ->assertOk()->assertSee('autocomplete="username"', false)
             ->assertSee('autocomplete="new-password"', false)
-            ->assertSee(route('account.password.generate'), false)
+            ->assertSee(route('account.password.generate', [], false), false)
+            ->assertSee('@click="makePassword($event.currentTarget.form)"', false)
+            ->assertSee('@submit="prepareSubmit($event.currentTarget)"', false)
             ->assertSee(__('Générer un mot de passe'));
 
         $this->actingAs($user)->get(route('account.index'))
             ->assertOk()->assertSee('value="marie@example.com" autocomplete="username" hidden', false)
-            ->assertSee(route('account.password.generate'), false);
+            ->assertSee(route('account.password.generate', [], false), false);
         $this->get(route('account.profile'))
             ->assertOk()->assertSee('value="marie@example.com" autocomplete="username" hidden', false)
-            ->assertSee(route('account.password.generate'), false);
+            ->assertSee(route('account.password.generate', [], false), false);
     }
 
     public function test_first_password_setup_keeps_the_user_logged_in_even_if_referrer_was_login(): void

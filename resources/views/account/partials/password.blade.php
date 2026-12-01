@@ -1,43 +1,45 @@
 @php($resetting = $resetting ?? false)
 <form method="POST" action="{{ route($resetting ? 'password.update' : 'account.password') }}" x-data="{
     visible: false, generating: false, generated: false, failed: false,
-    async makePassword() {
+    async makePassword(form) {
         if (this.generating) return;
         this.generating = true;
         this.failed = false;
         this.generated = false;
         try {
-            const response = await fetch(this.$el.dataset.generatorUrl, {
+            const response = await fetch(form.dataset.generatorUrl, {
                 method: 'POST',
                 credentials: 'same-origin',
                 cache: 'no-store',
                 headers: {
                     'Accept': 'application/json',
-                    'X-CSRF-TOKEN': this.$el.querySelector('[name=_token]').value
+                    'X-CSRF-TOKEN': form.elements.namedItem('_token').value
                 }
             });
-            if (!response.ok) throw new Error('Password generation failed');
+            if (!response.ok) throw new Error('Password generation HTTP ' + response.status);
+            if (!(response.headers.get('content-type') || '').includes('application/json')) throw new Error('Unexpected password generation response');
             const { password } = await response.json();
             if (typeof password !== 'string' || password.length < 12) throw new Error('Invalid password');
-            for (const field of [this.$refs.password, this.$refs.confirm]) {
+            for (const field of [form.elements.namedItem('password'), form.elements.namedItem('password_confirmation')]) {
                 field.value = password;
                 field.dispatchEvent(new Event('input', { bubbles: true }));
                 field.dispatchEvent(new Event('change', { bubbles: true }));
             }
             this.visible = false;
             this.generated = true;
-        } catch {
+        } catch (error) {
+            console.warn('Password generation failed:', error.message);
             this.failed = true;
         } finally {
             this.generating = false;
         }
     },
-    prepareSubmit() {
+    prepareSubmit(form) {
         this.visible = false;
-        this.$refs.password.type = 'password';
-        this.$refs.confirm.type = 'password';
+        form.elements.namedItem('password').type = 'password';
+        form.elements.namedItem('password_confirmation').type = 'password';
     }
-}" data-generator-url="{{ route('account.password.generate') }}" @submit="prepareSubmit()" class="space-y-4">
+}" data-generator-url="{{ route('account.password.generate', [], false) }}" @submit="prepareSubmit($event.currentTarget)" class="space-y-4">
     @csrf
     @if ($resetting)
         <input type="hidden" name="token" value="{{ $token }}">
@@ -55,7 +57,7 @@
         @endif
     @endif
     <p class="text-sm leading-6 text-zinc-500">{{ __('Créez votre mot de passe pour retrouver votre compte sur tous vos appareils. Votre navigateur peut le sauvegarder.') }}</p>
-    <button type="button" @click="makePassword()" :disabled="generating" :aria-busy="generating" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-bmlk-soft px-4 py-3 text-sm font-medium text-bmlk-brand disabled:opacity-50">
+    <button type="button" @click="makePassword($event.currentTarget.form)" :disabled="generating" :aria-busy="generating" class="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-bmlk-soft px-4 py-3 text-sm font-medium text-bmlk-brand disabled:opacity-50">
         <x-lucide-shuffle class="h-4 w-4" aria-hidden="true" />{{ __('Générer un mot de passe') }}
     </button>
     <p x-cloak x-show="generated" role="status" class="text-sm text-emerald-700">{{ __('Votre mot de passe sécurisé est prêt. Enregistrez-le, puis acceptez la sauvegarde proposée par votre navigateur.') }}</p>
