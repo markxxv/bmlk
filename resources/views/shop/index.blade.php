@@ -108,7 +108,7 @@
         <section class="px-3 pb-16 sm:px-5 sm:pb-20 lg:px-8 lg:pb-24">
             <div class="mx-auto max-w-[1560px]">
                 @if ($products->count())
-                    <div class="grid grid-cols-2 gap-x-3 gap-y-10 sm:gap-x-5 sm:gap-y-12 md:grid-cols-3 xl:grid-cols-6 xl:gap-x-6" data-blur-reveal data-blur-duration="0.72" data-blur-y="18" data-blur-pixels="7" data-blur-amount="0.15" data-blur-once="true" data-blur-per-item="true">
+                    <div class="grid grid-cols-3 gap-x-2 gap-y-5 min-[480px]:grid-cols-4 md:grid-cols-3 md:gap-x-5 md:gap-y-12 xl:grid-cols-6 xl:gap-x-6" data-blur-reveal data-blur-duration="0.72" data-blur-y="18" data-blur-pixels="7" data-blur-amount="0.15" data-blur-once="true" data-blur-per-item="true">
                         @foreach ($products as $product)
                             @php
                                 $image = $product->storefrontImageUrl('card');
@@ -122,23 +122,23 @@
 
                             <article class="group min-w-0" data-blur-reveal-item>
                                 <a href="{{ $productUrl }}" class="block">
-                                    <div class="relative aspect-[3/4] overflow-hidden rounded-2xl">
+                                    <div class="relative aspect-square overflow-hidden rounded-lg bg-white md:aspect-[3/4] md:rounded-2xl md:bg-transparent">
                                         @if ($product->is_new || ! $product->available || $showStockBadge)
-                                            <div class="pointer-events-none absolute inset-x-3 top-3 z-20 flex flex-wrap items-start gap-1.5">
+                                            <div class="pointer-events-none absolute inset-x-1 top-1 z-20 flex flex-wrap items-start gap-0.5 md:inset-x-3 md:top-3 md:gap-1.5">
                                                 @if ($product->is_new)
-                                                    <span class="rounded-full bg-[#DDA1AA] px-2 py-1 text-[10px] font-semibold uppercase tracking-widest text-zinc-900 sm:px-4 sm:py-2 sm:text-xs">
+                                                    <span class="max-w-full rounded-full bg-[#DDA1AA] px-1.5 py-0.5 text-[9px] font-semibold uppercase text-zinc-900 md:px-4 md:py-2 md:text-xs md:tracking-widest">
                                                         {{ __('Nouveau') }}
                                                     </span>
                                                 @endif
 
                                                 @if (! $product->available || $showStockBadge)
-                                                    <div class="ml-auto flex flex-col items-end gap-1">
+                                                    <div class="ml-auto flex min-w-0 max-w-full flex-col items-end gap-0.5 md:gap-1">
                                                         @unless ($product->available)
-                                                            <span class="rounded-full bg-white/95 px-3 py-1.5 text-xs font-medium text-bmlk-brand">{{ __('Indisponible') }}</span>
+                                                            <span class="max-w-full rounded-full bg-white/95 px-1.5 py-0.5 text-[9px] font-medium text-bmlk-brand md:px-3 md:py-1.5 md:text-xs">{{ __('Indisponible') }}</span>
                                                         @endunless
 
                                                         @if ($showStockBadge)
-                                                            <span data-stock-badge="{{ $product->stock }}" class="rounded-full bg-white px-2.5 py-1 text-[10px] font-medium sm:px-3 sm:py-1.5 sm:text-xs {{ $product->stock > 0 ? 'text-zinc-700' : 'text-bmlk-brand' }}">
+                                                            <span data-stock-badge="{{ $product->stock }}" class="max-w-full rounded-full bg-white px-1.5 py-0.5 text-[9px] font-medium md:px-3 md:py-1.5 md:text-xs {{ $product->stock > 0 ? 'text-zinc-700' : 'text-bmlk-brand' }}">
                                                                 {{ $product->stock > 0 ? __(':count en stock', ['count' => $product->stock]) : __('Rupture de stock') }}
                                                             </span>
                                                         @endif
@@ -151,7 +151,7 @@
                                         <img
                                             src="{{ $image }}"
                                             alt="{{ $product->name }}"
-                                            class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                                            class="h-full w-full object-contain transition duration-500 md:object-cover md:group-hover:scale-105"
                                             loading="lazy"
                                         >
 
@@ -166,19 +166,19 @@
                                     @endif
                                 </div>
 
-                                <div class="pt-4">
+                                <div class="pt-1.5 md:pt-4">
                                     @if ($product->tag)
                                         <p class="truncate text-[9px] font-semibold uppercase tracking-widest text-bmlk-brand">
                                             {{ $product->tag }}
                                         </p>
                                     @endif
 
-                                    <div class="mt-2 flex items-start justify-between gap-3">
-                                        <h2 class="min-w-0 font-medium leading-tight text-zinc-900">
+                                    <div class="mt-1 flex flex-col items-start gap-1 md:mt-2 md:flex-row md:justify-between md:gap-3">
+                                        <h2 class="min-w-0 break-words text-xs font-medium leading-tight text-zinc-900 md:text-base">
                                             {{ $product->name }}
                                         </h2>
 
-                                        <div class="shrink-0 pt-1 text-xs font-semibold text-zinc-900 sm:text-sm">
+                                        <div class="min-w-0 max-w-full break-words text-xs font-semibold text-zinc-900 md:shrink-0 md:pt-1 md:text-sm">
                                             <x-product-price :product="$product" />
                                         </div>
                                     </div>
