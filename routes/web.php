@@ -111,6 +111,9 @@ Route::get('/account/verify-email/{id}/{hash}', [AccountController::class, 'veri
 Route::middleware('guest')->get('/account/reset-password/{token}', [AccountController::class, 'resetForm'])
     ->name('password.reset');
 
+Route::post('/account/generate-password', [AccountController::class, 'generatePassword'])
+    ->middleware('throttle:60,1')->name('account.password.generate');
+
 Route::get('/sitemap.xml', [FrontController::class, 'sitemap'])->name('sitemap');
 
 // --- Localized storefront ---------------------------------------------------

@@ -203,6 +203,12 @@ class AccountController extends Controller
         return view('account.profile', ['user' => $request->user()]);
     }
 
+    public function generatePassword(): JsonResponse
+    {
+        return response()->json(['password' => Str::password(20, symbols: true, spaces: false)])
+            ->header('Cache-Control', 'no-store, private');
+    }
+
     public function savePassword(Request $request): RedirectResponse
     {
         $data = $request->validate([

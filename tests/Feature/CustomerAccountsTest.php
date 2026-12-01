@@ -289,6 +289,40 @@ class CustomerAccountsTest extends TestCase
             ->assertRedirect(route('account.login'));
     }
 
+    public function test_password_generator_returns_unique_valid_passwords_without_caching(): void
+    {
+        $passwords = [];
+        for ($i = 0; $i < 10; $i++) {
+            $response = $this->postJson(route('account.password.generate'))->assertOk();
+            $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+            $password = $response->json('password');
+            $this->assertSame(20, strlen($password));
+            $this->assertTrue(\Illuminate\Support\Facades\Validator::make(
+                ['password' => $password, 'password_confirmation' => $password],
+                ['password' => ['required', 'confirmed', \Illuminate\Validation\Rules\Password::min(12)]],
+            )->passes());
+            $passwords[] = $password;
+        }
+        $this->assertCount(10, array_unique($passwords));
+    }
+
+    public function test_password_forms_expose_email_and_native_autofill_hints(): void
+    {
+        $user = User::query()->create(['name' => 'Marie', 'email' => 'marie@example.com']);
+        $this->get(route('password.reset', ['token' => 'example', 'email' => $user->email]))
+            ->assertOk()->assertSee('autocomplete="username"', false)
+            ->assertSee('autocomplete="new-password"', false)
+            ->assertSee(route('account.password.generate'), false)
+            ->assertSee(__('Générer un mot de passe'));
+
+        $this->actingAs($user)->get(route('account.index'))
+            ->assertOk()->assertSee('value="marie@example.com" autocomplete="username" hidden', false)
+            ->assertSee(route('account.password.generate'), false);
+        $this->get(route('account.profile'))
+            ->assertOk()->assertSee('value="marie@example.com" autocomplete="username" hidden', false)
+            ->assertSee(route('account.password.generate'), false);
+    }
+
     public function test_first_password_setup_keeps_the_user_logged_in_even_if_referrer_was_login(): void
     {
         $user = User::query()->create([
