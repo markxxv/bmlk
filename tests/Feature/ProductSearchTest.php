@@ -14,7 +14,7 @@ class ProductSearchTest extends TestCase
 
     public function test_catalogue_contains_public_products_and_all_translations_only(): void
     {
-        Cache::forget('storefront-search:catalogue:v1');
+        Cache::forget('storefront-search:catalogue:v2');
         $category = Category::query()->create(['name' => ['fr' => 'Bases', 'en' => 'Base coats', 'es' => 'Bases']]);
         $product = Product::query()->create([
             'category_id' => $category->id,
@@ -38,6 +38,7 @@ class ProductSearchTest extends TestCase
             ->assertJsonPath('products.0.names.fr', 'Base rosée')
             ->assertJsonPath('products.0.names.en', 'Pink rubber base')
             ->assertJsonPath('products.0.names.es', 'Base rosa')
+            ->assertJsonPath('products.0.categoryNames.en', 'Base coats')
             ->assertJsonPath('products.0.urls.fr', '/shop/product/base-rosee')
             ->assertJsonPath('products.0.urls.en', '/en/shop/product/pink-rubber-base')
             ->assertJsonPath('products.0.urls.es', '/es/shop/product/base-rosa')
@@ -51,7 +52,7 @@ class ProductSearchTest extends TestCase
 
     public function test_catalogue_has_a_dedicated_rate_limit(): void
     {
-        Cache::forget('storefront-search:catalogue:v1');
+        Cache::forget('storefront-search:catalogue:v2');
         for ($i = 0; $i < 30; $i++) {
             $this->getJson('/api/search/catalogue')->assertOk();
         }

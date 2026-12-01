@@ -105,7 +105,7 @@ export function registerSiteSearch(Alpine) {
             loading: false,
             failed: false,
             results: [],
-            visible: 18,
+            visible: 6,
 
             async open() {
                 if (this.$refs.dialog.open) return;
@@ -163,7 +163,7 @@ export function registerSiteSearch(Alpine) {
             },
 
             search() {
-                this.visible = 18;
+                this.visible = window.matchMedia('(min-width: 1024px)').matches ? 4 : 6;
                 this.results = searchProducts(index, this.query);
                 if (this.$refs.results) this.$refs.results.scrollTop = 0;
             },
@@ -176,6 +176,7 @@ export function registerSiteSearch(Alpine) {
 
             get hasQuery() { return normalizeSearch(this.query).length >= 2; },
             name(product) { return product.names[config.locale] || ''; },
+            category(product) { return product.categoryNames?.[config.locale] || ''; },
             url(product) { return product.urls[config.locale]; },
             price(product) {
                 const format = value => new Intl.NumberFormat(config.locale, { maximumFractionDigits: 2 }).format(value);

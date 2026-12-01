@@ -218,3 +218,29 @@
         font-size: 146px;
     }
 }
+
+/* The native dialog sits in the top layer; the drawer starts at the viewport edge. */
+.site-search-dialog[open] {
+    animation: site-search-enter 240ms cubic-bezier(0.2, 0.75, 0.25, 1) both;
+}
+
+.site-search-dialog[open]::backdrop {
+    animation: site-search-backdrop 220ms ease-out both;
+}
+
+@keyframes site-search-enter {
+    from { transform: translateY(-100%); opacity: 0.65; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+@keyframes site-search-backdrop {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-search-dialog[open],
+    .site-search-dialog[open]::backdrop {
+        animation: none;
+    }
+}

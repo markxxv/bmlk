@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 
 class ProductSearchController extends Controller
 {
-    private const CACHE_KEY = 'storefront-search:catalogue:v1';
+    private const CACHE_KEY = 'storefront-search:catalogue:v2';
 
     public function __invoke(Request $request): Response
     {
@@ -62,6 +62,7 @@ class ProductSearchController extends Controller
             ->map(function (Product $product) use ($locales): ?array {
                 $urls = [];
                 $names = [];
+                $categoryNames = [];
 
                 foreach ($locales as $locale) {
                     $slug = $product->getTranslation('slug', $locale, false)
@@ -72,6 +73,8 @@ class ProductSearchController extends Controller
                     if (is_string($slug) && preg_match('/\A[A-Za-z0-9-]+\z/', $slug) && filled($name)) {
                         $urls[$locale] = route('shop.product', ['locale' => $locale, 'slug' => $slug], false);
                         $names[$locale] = $name;
+                        $categoryNames[$locale] = $product->category?->getTranslation('name', $locale, false)
+                            ?: $product->category?->getTranslation('name', 'fr', false) ?: '';
                     }
                 }
 
@@ -87,6 +90,7 @@ class ProductSearchController extends Controller
                 return [
                     'id' => $product->id,
                     'names' => $names,
+                    'categoryNames' => $categoryNames,
                     'urls' => $urls,
                     'image' => is_string($image) && str_starts_with($image, '/') && ! str_starts_with($image, '//') ? $image : '',
                     'primary' => $this->strings([
