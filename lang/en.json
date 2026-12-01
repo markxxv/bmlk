@@ -732,5 +732,18 @@
     "Aucun gel trouvé.": "No gels found.",
     "Composition du coffret": "Box contents",
     "Retirer": "Remove",
-    "Ajouter": "Add"
+    "Ajouter": "Add",
+    "Rechercher": "Search",
+    "Fermer la recherche": "Close search",
+    "Rechercher un produit": "Search for a product",
+    "Nom, couleur, référence…": "Name, colour, reference…",
+    "Effacer la recherche": "Clear search",
+    "Chargement des produits…": "Loading products…",
+    "Saisissez au moins 2 caractères.": "Enter at least 2 characters.",
+    "résultat(s)": "result(s)",
+    "La recherche est momentanément indisponible.": "Search is temporarily unavailable.",
+    "Réessayer": "Try again",
+    "Aucun produit trouvé.": "No products found.",
+    "Essayez un autre nom ou une référence.": "Try another name or reference.",
+    "Afficher plus de produits": "Show more products"
 }

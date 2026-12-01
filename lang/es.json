@@ -732,5 +732,18 @@
     "Aucun gel trouvé.": "No se encontraron geles.",
     "Composition du coffret": "Contenido de la caja",
     "Retirer": "Quitar",
-    "Ajouter": "Añadir"
+    "Ajouter": "Añadir",
+    "Rechercher": "Buscar",
+    "Fermer la recherche": "Cerrar búsqueda",
+    "Rechercher un produit": "Buscar un producto",
+    "Nom, couleur, référence…": "Nombre, color, referencia…",
+    "Effacer la recherche": "Borrar búsqueda",
+    "Chargement des produits…": "Cargando productos…",
+    "Saisissez au moins 2 caractères.": "Introduce al menos 2 caracteres.",
+    "résultat(s)": "resultado(s)",
+    "La recherche est momentanément indisponible.": "La búsqueda no está disponible temporalmente.",
+    "Réessayer": "Reintentar",
+    "Aucun produit trouvé.": "No se encontraron productos.",
+    "Essayez un autre nom ou une référence.": "Prueba con otro nombre o referencia.",
+    "Afficher plus de produits": "Ver más productos"
 }

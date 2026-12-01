@@ -43,6 +43,12 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(3)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()))
         );
 
+        // Public catalogue snapshot: isolated per-IP and site-wide budgets.
+        RateLimiter::for('storefront-search', fn (Request $request) => [
+            Limit::perMinute(30)->by('search-ip:'.$request->ip()),
+            Limit::perMinute(600)->by('search-global'),
+        ]);
+
         Blade::component('layouts.app', 'layout');
 
         // Localized routes are generated with a {locale} segment; the default

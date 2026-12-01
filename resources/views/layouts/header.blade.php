@@ -23,8 +23,8 @@
                     </span>
                 </a>
 
-                <div class="hidden min-w-0 items-center justify-end gap-4 xl:flex xl:gap-6">
-                    <nav class="flex items-center gap-3 xl:gap-6 2xl:gap-8" data-blur-reveal data-blur-stagger="0.07" data-blur-duration="0.65" data-blur-y="10" data-blur-pixels="6">
+                <div class="hidden min-w-0 items-center justify-end gap-3 xl:flex 2xl:gap-6">
+                    <nav class="flex items-center gap-3 xl:gap-4 2xl:gap-8" data-blur-reveal data-blur-stagger="0.07" data-blur-duration="0.65" data-blur-y="10" data-blur-pixels="6">
                         <a href="{{ route('shop.index') }}" class="group relative py-7 text-xs font-semibold uppercase tracking-widest text-zinc-800" data-blur-reveal-item>
                             {{ __('Boutique') }}
                             <span class="absolute inset-x-0 bottom-5 h-px origin-left scale-x-0 bg-bmlk-brand transition-transform duration-300 group-hover:scale-x-100"></span>
@@ -46,7 +46,10 @@
                         </a>
                     </nav>
 
-                    <div class="flex shrink-0 items-center gap-3 xl:gap-6" data-blur-reveal data-blur-stagger="0.07" data-blur-duration="0.65" data-blur-y="10" data-blur-pixels="6">
+                    <div class="flex shrink-0 items-center gap-3 2xl:gap-5" data-blur-reveal data-blur-stagger="0.07" data-blur-duration="0.65" data-blur-y="10" data-blur-pixels="6">
+                        <button type="button" @click="$dispatch('open-site-search')" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-zinc-800 transition hover:bg-bmlk-soft hover:text-bmlk-brand focus-visible:outline-2 focus-visible:outline-bmlk-brand" aria-label="{{ __('Rechercher') }}">
+                            <x-lucide-search class="size-5" />
+                        </button>
                         @include('layouts.language-switcher', ['variant' => 'dropdown'])
                         <a href="{{ auth()->check() ? route('account.index') : route('account.login') }}"
                             class="inline-flex h-11 items-center gap-2 text-xs font-semibold uppercase tracking-widest text-zinc-800 transition hover:text-bmlk-brand"
@@ -68,9 +71,12 @@
                     </div>
                 </div>
 
-                <div class="flex items-center gap-1 sm:gap-2 xl:hidden">
+                <div class="flex shrink-0 items-center gap-1 sm:gap-2 xl:hidden">
+                    <button type="button" @click="$dispatch('open-site-search')" class="inline-flex size-10 shrink-0 items-center justify-center rounded-full text-zinc-800 transition hover:bg-bmlk-soft focus-visible:outline-2 focus-visible:outline-bmlk-brand" aria-label="{{ __('Rechercher') }}">
+                        <x-lucide-search class="size-5" />
+                    </button>
                     <a href="{{ auth()->check() ? route('account.index') : route('account.login') }}"
-                        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 max-[339px]:hidden"
+                        class="inline-flex h-10 w-10 items-center justify-center rounded-full border border-zinc-200 max-[459px]:hidden"
                         aria-label="{{ __('Mon espace') }}">
                         <x-lucide-user-round class="h-4 w-4" />
                     </a>

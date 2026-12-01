@@ -94,6 +94,7 @@
     @endif
 
     @include('layouts.footer')
+    @include('layouts.site-search')
 
     @vite('resources/js/mascot.js')
 </body>
