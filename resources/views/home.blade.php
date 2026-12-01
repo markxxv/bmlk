@@ -10,7 +10,9 @@
     <x-home-hero :settings="$homepage" :copy="$heroCopy" />
 
     @if ($coffrets->isNotEmpty())
-    @php($threeCoffrets = $coffrets->count() === 3 && $coffrets->every(fn ($product) => (int) $product->category_id === 7))
+    @php
+        $threeCoffrets = $coffrets->count() === 3 && $coffrets->every(fn ($product) => (int) $product->category_id === 7);
+    @endphp
     <section id="coffrets" class="overflow-hidden px-3 py-16 sm:px-5 sm:py-20 lg:px-8 lg:py-28">
         <div class="mx-auto max-w-[1560px]">
             <div class="grid gap-6 lg:grid-cols-2 lg:items-end">
