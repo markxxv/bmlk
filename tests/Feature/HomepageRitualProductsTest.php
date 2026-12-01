@@ -20,10 +20,13 @@ class HomepageRitualProductsTest extends TestCase
 
     private function product(string $name, int $category = 1, bool $active = true): Product
     {
-        Category::query()->firstOrCreate(['id' => $category], [
-            'name' => ['fr' => 'Category '.$category],
-            'slug' => ['fr' => 'category-'.$category],
-        ]);
+        if (! Category::query()->whereKey($category)->exists()) {
+            (new Category)->forceFill([
+                'id' => $category,
+                'name' => ['fr' => 'Category '.$category, 'en' => 'Category '.$category, 'es' => 'Category '.$category],
+                'slug' => ['fr' => 'category-'.$category, 'en' => 'category-'.$category, 'es' => 'category-'.$category],
+            ])->save();
+        }
 
         return Product::query()->create([
             'category_id' => $category,
