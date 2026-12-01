@@ -258,12 +258,16 @@ class ProductRatingsTest extends TestCase
             ->assertSee('Évaluez vos produits')
             ->assertSee('Aperçu administrateur')
             ->assertDontSee('Enregistrer mes notes')
-            ->assertDontSee('Commentaire (facultatif)');
+            ->assertSee('Commentaire (facultatif)')
+            ->assertSee('readonly', false)
+            ->assertSee('commentOpen: true', false);
 
         $this->get(route('account.order', $order))
             ->assertOk()
             ->assertSee('Évaluez vos produits')
             ->assertSee('Aperçu administrateur')
+            ->assertSee('Commentaire (facultatif)')
+            ->assertSee('readonly', false)
             ->assertDontSee('Enregistrer mes notes');
 
         $this->post(route('account.ratings.store', $order), [
