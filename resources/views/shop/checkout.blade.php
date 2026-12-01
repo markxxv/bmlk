@@ -91,25 +91,31 @@
                     }, 0);
                 },
 
+                normalizePromoCode(code) {
+                    return code.replace(/\s+/g, '').toUpperCase();
+                },
+
                 async updatePromo() {
                     this.promoPercent = null;
                     this.promoError = '';
-                    const code = this.form.promo_code.trim().toUpperCase();
+                    const code = this.normalizePromoCode(this.form.promo_code);
                     if (!code) return;
 
                     try {
                         const response = await fetch('/api/promo/' + encodeURIComponent(code), {
                             headers: { Accept: 'application/json' },
                         });
+                        if (this.normalizePromoCode(this.form.promo_code) !== code) return;
                         if (!response.ok) {
                             this.promoError = @js(__('Code promotionnel invalide.'));
                             return;
                         }
                         const data = await response.json();
-                        if (this.form.promo_code.trim().toUpperCase() !== code) return;
-                        this.form.promo_code = data.code;
+                        if (this.normalizePromoCode(this.form.promo_code) !== code) return;
+                        this.form.promo_code = code;
                         this.promoPercent = Number(data.percent);
                     } catch (error) {
+                        if (this.normalizePromoCode(this.form.promo_code) !== code) return;
                         this.promoError = @js(__('Impossible de vérifier le code.'));
                     }
                 },
@@ -907,7 +913,7 @@
                                         type="text"
                                         x-model="form.promo_code"
                                         @input.debounce.400ms="updatePromo()"
-                                        maxlength="32"
+                                        maxlength="128"
                                         autocomplete="off"
                                         placeholder="{{ __('Votre code') }}"
                                         class="w-full rounded-xl border border-transparent bg-zinc-50 py-3 pl-11 pr-10 text-sm font-medium uppercase tracking-wide text-zinc-900 placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-zinc-400 outline-none transition focus:border-[#DDA1AA] focus:bg-white focus:ring-2 focus:ring-[#DDA1AA]/15"

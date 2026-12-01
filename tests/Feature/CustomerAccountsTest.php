@@ -501,12 +501,13 @@ class CustomerAccountsTest extends TestCase
         $user->forceFill([
             'is_influencer' => true,
             'email_verified_at' => null,
-            'influencer_code' => 'BMLOVER',
+            'influencer_code' => 'Bm Lover',
             'influencer_discount' => 30,
         ])->save();
 
-        $this->get(route('api.promo', ['code' => 'bmlover']))
-            ->assertOk()->assertJsonPath('percent', 30);
+        $this->get(route('api.promo', ['code' => 'bM lo VER']))
+            ->assertOk()->assertJsonPath('percent', 30)
+            ->assertJsonPath('code', 'Bm Lover');
 
         $category = Category::query()->create(['name' => ['fr' => 'Gels']]);
         $product = Product::query()->create([
@@ -558,7 +559,7 @@ class CustomerAccountsTest extends TestCase
             'shipping_option' => 'test-home',
             'shipping_contract_id' => 123,
             'shipping_quoted_price' => 3.0,
-            'promo_code' => 'bmlover',
+            'promo_code' => " bM\u{00A0}lo VER ",
             'cart_items' => json_encode([[
                 'product_id' => $product->id,
                 'quantity' => 1,
@@ -571,8 +572,28 @@ class CustomerAccountsTest extends TestCase
         $this->assertSame(12.0, (float) $order->subtotal);
         $this->assertSame(3.6, (float) $order->discount_amount);
         $this->assertSame(11.4, (float) $order->total_amount);
-        $this->assertSame('BMLOVER', $order->promo_code);
+        $this->assertSame('Bm Lover', $order->promo_code);
         $this->assertEquals(8.4, $order->items[0]['discounted_unit_price']);
+    }
+
+    public function test_promo_lookup_rejects_inactive_and_ambiguous_normalized_codes(): void
+    {
+        $first = User::query()->create([
+            'name' => 'First', 'email' => 'first-promo@example.com',
+            'influencer_code' => 'DUPE CODE', 'is_influencer' => false,
+        ]);
+
+        $this->get(route('api.promo', ['code' => 'dupecode']))->assertNotFound();
+
+        $first->update(['is_influencer' => true]);
+        $this->get(route('api.promo', ['code' => 'dupecode']))->assertOk();
+
+        User::query()->create([
+            'name' => 'Second', 'email' => 'second-promo@example.com',
+            'influencer_code' => 'DUPECODE', 'is_influencer' => true,
+        ]);
+
+        $this->get(route('api.promo', ['code' => 'DUPE CODE']))->assertNotFound();
     }
 
     private function order(): Order

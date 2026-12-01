@@ -87,7 +87,7 @@ Route::post('/api/cart/availability', [ShopController::class, 'cartAvailability'
 
 Route::get('/api/promo/{code}', [ShopController::class, 'promo'])
     ->middleware('throttle:15,1')
-    ->where('code', '[A-Za-z0-9_-]{4,32}')
+    ->where('code', '[^/]{1,128}')
     ->name('api.promo');
 
 // Sendcloud v3: live quotes, service points, secure tracking feedback and admin PDF.

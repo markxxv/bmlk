@@ -300,7 +300,7 @@ class ShopController extends Controller
             'privacy' => ['accepted'],
             'cart_items' => ['required', 'string'],
             'confirm_cart_prices' => ['sometimes', 'boolean'],
-            'promo_code' => ['nullable', 'string', 'max:32'],
+            'promo_code' => ['nullable', 'string', 'max:128'],
             'shipping_option' => ['required', 'string', 'max:190'],
             'shipping_contract_id' => ['required', 'integer', 'min:1'],
             'shipping_quoted_price' => ['required', 'numeric', 'min:0'],
@@ -378,11 +378,8 @@ class ShopController extends Controller
         }
         $deliveryCost = $selected['price'];
 
-        $promoCode = Str::upper(trim((string) ($validated['promo_code'] ?? '')));
-        $influencer = $promoCode !== ''
-            ? User::query()->where('influencer_code', $promoCode)->where('is_influencer', true)
-                ->first()
-            : null;
+        $promoCode = $this->normalizePromoCode((string) ($validated['promo_code'] ?? ''));
+        $influencer = $this->findInfluencerByPromoCode($promoCode);
 
         if ($promoCode !== '' && ! $influencer) {
             throw ValidationException::withMessages(['promo_code' => __('Code promotionnel invalide.')]);
@@ -507,12 +504,38 @@ class ShopController extends Controller
         ]);
     }
 
+    private const PROMO_WHITESPACE = [' ', "\t", "\r", "\n", "\v", "\f", "\u{00A0}", "\u{202F}"];
+
+    private function normalizePromoCode(string $code): string
+    {
+        return Str::upper(str_replace(self::PROMO_WHITESPACE, '', $code));
+    }
+
+    private function findInfluencerByPromoCode(string $code): ?User
+    {
+        if (! preg_match('/\A[A-Z0-9_-]{4,32}\z/', $code)) {
+            return null;
+        }
+
+        // Normalize the stored value too; REPLACE is portable across our databases.
+        $expression = 'influencer_code';
+        foreach (self::PROMO_WHITESPACE as $space) {
+            $expression = "REPLACE({$expression}, ?, '')";
+        }
+
+        $matches = User::query()
+            ->where('is_influencer', true)
+            ->whereRaw("UPPER({$expression}) = ?", [...self::PROMO_WHITESPACE, $code])
+            ->get()
+            ->filter(fn (User $user): bool => $this->normalizePromoCode($user->influencer_code) === $code);
+
+        // Do not attribute a discount to an arbitrary partner if legacy codes collide.
+        return $matches->count() === 1 ? $matches->first() : null;
+    }
+
     public function promo(string $code): JsonResponse
     {
-        $influencer = User::query()
-            ->where('influencer_code', Str::upper($code))
-            ->where('is_influencer', true)
-            ->first();
+        $influencer = $this->findInfluencerByPromoCode($this->normalizePromoCode($code));
 
         if (! $influencer) {
             return response()->json(['message' => __('Code promotionnel invalide.')], 404);
