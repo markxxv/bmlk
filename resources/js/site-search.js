@@ -74,7 +74,7 @@ export function searchProducts(index, value) {
             const joined = name.replace(/ /g, '');
             if (name === query || joined === compact) rank = Math.max(rank, 150);
             else if (name.startsWith(query) || (compact.length >= 3 && joined.startsWith(compact))) rank = Math.max(rank, 90);
-            else if (name.includes(query)) rank = Math.max(rank, 60);
+            else if (name.includes(query) || (compact.length >= 4 && joined.includes(compact))) rank = Math.max(rank, 60);
         }
 
         let allTerms = 0;
