@@ -25,8 +25,8 @@ class ReadOnlyCustomerPreview
             return redirect()->route('account.login');
         }
 
-        // The only permitted POST restores the original administrator.
-        if ($request->routeIs('customer-preview.stop') && $request->isMethod('POST')) {
+        // Allow ending the preview and generating an unsaved random password.
+        if ($request->routeIs('customer-preview.stop', 'account.password.generate') && $request->isMethod('POST')) {
             return $next($request);
         }
 

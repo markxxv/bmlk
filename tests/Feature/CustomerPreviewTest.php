@@ -81,6 +81,31 @@ class CustomerPreviewTest extends TestCase
         $this->assertAuthenticatedAs($customer);
     }
 
+    public function test_preview_can_generate_passwords_but_cannot_save_them(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $customer = User::factory()->create();
+        $originalPassword = $customer->password;
+
+        $this->actingAs($admin)
+            ->post(route('customer-preview.start', $customer))
+            ->assertRedirect(route('account.index'));
+
+        $response = $this->postJson(route('account.password.generate'))->assertOk();
+        $password = $response->json('password');
+        $this->assertSame(20, strlen($password));
+        $this->assertStringContainsString('no-store', $response->headers->get('Cache-Control'));
+
+        $this->post(route('account.password'), [
+            'password' => $password,
+            'password_confirmation' => $password,
+        ])->assertForbidden();
+
+        $this->assertSame($originalPassword, $customer->fresh()->password);
+        $this->assertAuthenticatedAs($customer);
+        $this->assertTrue(session()->has('customer_preview'));
+    }
+
     public function test_preview_does_not_claim_unowned_orders_from_customer_email(): void
     {
         $admin = User::factory()->create(['is_admin' => true]);
