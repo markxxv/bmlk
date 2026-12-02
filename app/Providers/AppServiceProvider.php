@@ -43,6 +43,10 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(3)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()))
         );
 
+        RateLimiter::for('founder-photo-upload', fn (Request $request) =>
+            Limit::perMinute(120)->by('founder-photo:'.($request->user()?->getAuthIdentifier() ?? $request->ip()))
+        );
+
         // Public catalogue snapshot: isolated per-IP and site-wide budgets.
         RateLimiter::for('storefront-search', fn (Request $request) => [
             Limit::perMinute(30)->by('search-ip:'.$request->ip()),

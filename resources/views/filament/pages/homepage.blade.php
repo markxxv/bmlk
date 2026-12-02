@@ -20,4 +20,5 @@
     </form>
 
     <livewire:homepage-ritual-products />
+    <livewire:homepage-founder-editor />
 </x-filament-panels::page>

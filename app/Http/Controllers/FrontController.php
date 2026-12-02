@@ -11,6 +11,7 @@ use App\Models\Representative;
 use App\Support\HomepageBenefitIcons;
 use App\Support\HomepageSettings;
 use App\Support\HomepageRitualProducts;
+use App\Support\HomepageFounder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -49,6 +50,7 @@ class FrontController extends Controller
             'events' => $events,
             'homepage' => $homepage,
             'heroCopy' => $heroCopy,
+            'founder' => HomepageFounder::viewData($this->catalogLocale()),
             'metaTitle' => $heroCopy['meta_title'],
             'metaDescription' => $heroCopy['meta_description'],
             'canonical' => route('home'),

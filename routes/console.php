@@ -53,3 +53,5 @@ Schedule::command('queue:work database --queue=invoices --stop-when-empty --max-
 // this picks it up within a minute. runInBackground keeps a long build from delaying other tasks.
 Schedule::command('invoices:build-exports')->everyMinute()->withoutOverlapping(30)->runInBackground();
 Schedule::command('invoices:prune-exports')->dailyAt('03:30')->timezone('Europe/Paris')->withoutOverlapping(10);
+
+Schedule::call(fn () => \App\Http\Controllers\HomepageFounderUploadController::prune())->daily()->name('homepage-founder-upload-prune')->withoutOverlapping();

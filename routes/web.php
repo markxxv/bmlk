@@ -6,6 +6,7 @@ use App\Http\Controllers\CustomerPreviewController;
 use App\Http\Controllers\CustomerInvoiceController;
 
 use App\Http\Controllers\FrontController;
+use App\Http\Controllers\HomepageFounderUploadController;
 use App\Http\Controllers\RepairController;
 use App\Http\Controllers\ProductRatingController;
 use App\Http\Controllers\ReviewLinkController;
@@ -34,6 +35,12 @@ Route::get('/_admin/homepage-preview', [FrontController::class, 'homepagePreview
     ->middleware('auth')->name('homepage.preview');
 Route::get('/_admin/homepage-icons', [FrontController::class, 'homepageIcons'])
     ->middleware('auth')->name('homepage.icons');
+Route::prefix('_admin/homepage-founder-upload')->middleware(['auth', 'throttle:founder-photo-upload'])->name('homepage.founder-upload.')->group(function (): void {
+    Route::post('/', [HomepageFounderUploadController::class, 'start'])->name('start');
+    Route::post('/{id}/chunk', [HomepageFounderUploadController::class, 'chunk'])->whereUuid('id')->name('chunk');
+    Route::post('/{id}/complete', [HomepageFounderUploadController::class, 'complete'])->whereUuid('id')->name('complete');
+    Route::delete('/{id}', [HomepageFounderUploadController::class, 'cancel'])->whereUuid('id')->name('cancel');
+});
 Route::post('/_customer-preview/stop', [CustomerPreviewController::class, 'stop'])
     ->middleware(['auth', 'throttle:12,1'])->name('customer-preview.stop');
 
