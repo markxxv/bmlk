@@ -150,6 +150,10 @@
                                class="{{ $code === app()->getLocale() ? 'font-semibold text-accent' : 'text-bmlk-footer-muted transition hover:text-accent' }}">{{ strtoupper($code) }}</a>
                         @endforeach
                     </div>
+
+                    @if ($footerQualiopiSlug)
+                        <a href="{{ route('page', ['slug' => $footerQualiopiSlug]) }}" class="mt-5 block text-sm text-bmlk-footer-muted transition hover:text-accent">Certification Qualiopi</a>
+                    @endif
                 </div>
 
                 <a

@@ -112,6 +112,11 @@ class AppServiceProvider extends ServiceProvider
                 ->orderBy('id')
                 ->limit(8)
                 ->get(['id', 'name', 'slug']));
+
+            $qualiopiPage = Page::query()->where('active', true)->find(5, ['id', 'slug']);
+
+            $view->with('footerQualiopiSlug', $qualiopiPage?->getTranslation('slug', app()->getLocale(), false)
+                ?: $qualiopiPage?->getTranslation('slug', 'fr', false));
         });
 
         Product::observe(TranslatableSlugObserver::class);
