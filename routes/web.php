@@ -121,6 +121,10 @@ Route::middleware('guest')->get('/account/reset-password/{token}', [AccountContr
 Route::post('/account/generate-password', [AccountController::class, 'generatePassword'])
     ->middleware('throttle:60,1')->name('account.password.generate');
 
+Route::get('/feeds/google/{language}.xml', \App\Http\Controllers\GoogleFeedController::class)
+    ->where('language', implode('|', config('app.supported_locales', ['fr'])))
+    ->middleware('throttle:30,1')->name('feeds.google');
+
 Route::get('/sitemap.xml', [FrontController::class, 'sitemap'])->name('sitemap');
 
 // --- Localized storefront ---------------------------------------------------
