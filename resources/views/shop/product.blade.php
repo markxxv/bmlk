@@ -166,22 +166,26 @@
             'gel_selection_count' => $product->gel_selection_count,
         ];
 
+        // Merchant listings describe the default purchasable configuration.
+        $defaultPurchasePrice = $product->defaultPurchasePrice();
+        $schemaAvailable = $product->available && ($product->stock === null || $product->stock > 0);
         $offerSchema = null;
 
-        if ($product->price !== null) {
+        if ($defaultPurchasePrice !== null) {
+            $priceLabel = \App\Models\Product::formatPriceValue($product->priceAfterDiscount($defaultPurchasePrice)).' €';
             $offerSchema = [
                 '@type' => 'Offer',
                 'url' => $canonical,
                 'priceCurrency' => 'EUR',
-                'availability' => $product->available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-                'price' => $product->priceAfterDiscount($product->price),
+                'availability' => $schemaAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                'price' => $product->priceAfterDiscount($defaultPurchasePrice),
             ];
         } elseif ($product->price_min !== null || $product->price_max !== null) {
             $offerSchema = array_filter([
                 '@type' => 'AggregateOffer',
                 'url' => $canonical,
                 'priceCurrency' => 'EUR',
-                'availability' => $product->available ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+                'availability' => $schemaAvailable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                 'lowPrice' => $product->priceAfterDiscount($product->price_min),
                 'highPrice' => $product->priceAfterDiscount($product->price_max),
             ], fn ($value) => $value !== null);
