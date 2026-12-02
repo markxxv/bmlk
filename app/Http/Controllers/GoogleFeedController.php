@@ -33,7 +33,7 @@ class GoogleFeedController extends Controller
         $xml->writeAttribute('xmlns:g', self::NS);
         $xml->startElement('channel');
         $xml->writeElement('title', 'BLACK MILK');
-        $xml->writeElement('link', route('shop.index', ['locale' => $language]));
+        $xml->writeElement('link', $this->storefrontUrl('shop.index', ['locale' => $language]));
         $xml->writeElement('description', 'BLACK MILK — '.strtoupper($language));
 
         foreach (Product::query()->where('active', true)->with(['category', 'media'])->lazyById(200) as $product) {
@@ -76,7 +76,7 @@ class GoogleFeedController extends Controller
             $this->field($xml, 'id', (string) $product->id);
             $this->field($xml, 'title', mb_substr($name, 0, 150));
             $this->field($xml, 'description', mb_substr($description, 0, 5000));
-            $this->field($xml, 'link', route('shop.product', ['locale' => $language, 'slug' => $slug]));
+            $this->field($xml, 'link', $this->storefrontUrl('shop.product', ['locale' => $language, 'slug' => $slug]));
             $this->field($xml, 'image_link', $images->first());
 
             foreach ($images->slice(1, 10) as $image) {
@@ -107,6 +107,11 @@ class GoogleFeedController extends Controller
         $xml->endDocument();
 
         return $xml->outputMemory();
+    }
+
+    private function storefrontUrl(string $route, array $parameters): string
+    {
+        return rtrim(config('app.url'), '/').route($route, $parameters, false);
     }
 
     private function field(XMLWriter $xml, string $name, string $value): void
