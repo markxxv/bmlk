@@ -19,6 +19,10 @@
     </main>
 
     <style>
+        .page-content {
+            overflow-wrap: anywhere;
+        }
+
         .page-content h2 {
             margin-top: 2rem;
             margin-bottom: .75rem;
