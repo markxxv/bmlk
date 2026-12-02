@@ -8,6 +8,8 @@ use Filament\Actions\Concerns\InteractsWithActions;
 use Filament\Actions\Contracts\HasActions;
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Textarea;
+use Filament\Schemas\Components\View as SchemaView;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
@@ -51,14 +53,18 @@ class HomepageFounderEditor extends Component implements HasActions, HasSchemas
                     TextInput::make("translations.$locale.eyebrow")
                         ->label('Small heading')->hiddenLabel()->placeholder('Small heading')
                         ->required()->maxLength(90)->extraAttributes(['class' => 'founder-eyebrow']),
-                    TextInput::make("translations.$locale.title")
+                    Textarea::make("translations.$locale.title")
                         ->label('Main heading')->hiddenLabel()->placeholder('Main heading')
-                        ->required()->maxLength(75)->extraAttributes(['class' => 'founder-heading']),
+                        ->rows(1)->autosize()->required()->maxLength(75)
+                        ->extraInputAttributes(['x-on:keydown.enter.prevent' => ''])
+                        ->extraAttributes(['class' => 'founder-heading']),
                     RichEditor::make("translations.$locale.body")
                         ->label('Description')->hiddenLabel()->json()->required()->maxLength(HomepageFounder::MAX_BODY)
                         ->toolbarButtons([])->floatingToolbars(['paragraph' => ['bold', 'italic']])
                         ->placeholder('Click here to edit the description…')
                         ->extraAttributes(['class' => 'founder-body']),
+                    SchemaView::make('filament.pages.homepage-founder-history')
+                        ->viewData(['locale' => $locale]),
                 ]),
                 HomepageSettings::locales()
             )),

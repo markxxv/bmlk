@@ -1,45 +1,256 @@
+/* This canvas is the storefront section, not a second form theme. */
+.founder-editor-shell { container-type: inline-size; }
+
 .founder-preview {
     display: grid;
     overflow: hidden;
     border-radius: 1.5rem;
     background: #dda1aa;
     color: #27272a;
-}
-
-@media (min-width: 1024px) {
-    .founder-preview { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    font-family: 'Hanken Grotesk', sans-serif;
+    -webkit-font-smoothing: antialiased;
 }
 
 .founder-photo {
     position: relative;
-    min-height: 16rem;
+    min-width: 0;
     overflow: hidden;
-    background: #c58f98;
 }
-.founder-photo > img { display: block; width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
-@media (max-width: 1023px) {
-    .founder-photo { aspect-ratio: 4 / 3; }
+.founder-photo > img {
+    display: block;
+    width: 100%;
+    height: auto;
 }
-.founder-photo-actions { position: absolute; top: 1rem; left: 1rem; right: 1rem; display: flex; flex-wrap: wrap; gap: .5rem; }
-.founder-photo-button { display: inline-flex; gap: .5rem; align-items: center; padding: .65rem .9rem; border-radius: 9999px; background: white; color: #27272a; font-size: .8125rem; font-weight: 600; box-shadow: 0 2px 12px #0001; cursor: pointer; }
+.founder-photo-actions {
+    position: absolute;
+    top: .85rem;
+    left: .85rem;
+    right: .85rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .4rem;
+}
+.founder-photo-button {
+    display: inline-flex;
+    gap: .4rem;
+    align-items: center;
+    padding: .5rem .75rem;
+    border-radius: 9999px;
+    background: #27272ab8;
+    color: #fff;
+    backdrop-filter: blur(12px);
+    font-size: .75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background .2s ease;
+}
+.founder-photo-button:hover { background: #27272ae6; }
+.founder-photo-button:focus-visible { outline: 1px solid #fff; outline-offset: 3px; }
 .founder-photo-button:disabled { opacity: .6; cursor: wait; }
-.founder-photo-progress { position: absolute; bottom: 1rem; left: 1rem; right: 1rem; display: grid; gap: .5rem; padding: .8rem 1rem; border-radius: .75rem; background: white; color: #27272a; font-size: .875rem; }
-.founder-copy { min-width: 0; padding: 1.5rem; align-self: center; }
-.founder-copy .fi-tabs { background: #ffffff40; border-radius: .75rem; box-shadow: none; }
-.founder-copy .fi-tabs-item { color: #27272a; }
-.founder-copy .fi-tabs-item.fi-active { background: #fff9; }
-.founder-copy :is(.founder-eyebrow, .founder-heading) .fi-input-wrp { background: transparent; box-shadow: none; border-radius: .5rem; }
-.founder-copy :is(.founder-eyebrow, .founder-heading) .fi-input-wrp:hover,
-.founder-copy :is(.founder-eyebrow, .founder-heading) .fi-input-wrp:focus-within { background: #ffffff35; box-shadow: 0 0 0 1px #ffffff90; }
-.founder-copy .founder-eyebrow input { color: #3f3f46; font-size: .75rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
-.founder-copy .founder-heading input { color: #18181b; font-family: Georgia, serif; font-weight: 500; font-size: 1.75rem; line-height: 1.2; }
-.founder-copy .founder-body .fi-fo-rich-editor { background: transparent; box-shadow: none; }
-.founder-copy .founder-body .fi-fo-rich-editor-content { min-height: 9rem; color: #3f3f46; font-size: 1rem; line-height: 1.7; overflow-wrap: anywhere; padding: .6rem .75rem; border-radius: .5rem; }
-.founder-copy .founder-body .fi-fo-rich-editor-content:hover,
-.founder-copy .founder-body .fi-fo-rich-editor-content:focus-within { background: #ffffff35; box-shadow: 0 0 0 1px #ffffff90; }
-.founder-copy .founder-body .tiptap { color: #3f3f46; }
-.founder-copy .founder-body .tiptap p { margin: 0 0 1em; }
-.founder-history { display: inline-flex; align-items: center; gap: .5rem; margin-top: 1.3rem; padding: .8rem 1rem; border-radius: 9999px; border: 1px solid #27272a; color: #27272a; font-size: .7rem; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; }
-.founder-history-note { color: #52525b; font-size: .75rem; margin-top: .65rem; }
+.founder-photo-button svg { width: .95rem; height: .95rem; }
+.founder-photo-progress {
+    position: absolute;
+    bottom: .85rem;
+    left: .85rem;
+    right: .85rem;
+    display: grid;
+    gap: .5rem;
+    padding: .7rem .9rem;
+    border-radius: .75rem;
+    background: #27272ad9;
+    color: white;
+    backdrop-filter: blur(12px);
+    font-size: .8125rem;
+}
+.founder-photo-progress progress { accent-color: #dda1aa; }
 
-@media (min-width: 1280px) { .founder-copy { padding: 3rem; } .founder-copy .founder-heading input { font-size: 2.5rem; } }
+.founder-copy {
+    min-width: 0;
+    padding: 1.75rem;
+    align-self: center;
+}
+
+/* Native accessible Filament tabs, reduced to quiet text links. */
+.founder-copy .fi-sc-tabs > .fi-tabs {
+    width: auto;
+    max-width: 100%;
+    align-self: flex-start;
+    margin: 0 0 1.6rem;
+    padding: 0;
+    gap: .85rem;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    border-radius: 0;
+}
+.founder-copy .fi-tabs .fi-tabs-item {
+    min-height: 2rem;
+    padding: .25rem 0;
+    gap: 0;
+    background: transparent !important;
+    box-shadow: none !important;
+    border: 0 !important;
+    border-radius: 0;
+    font-size: .8125rem;
+    font-weight: 500;
+}
+.founder-copy .fi-tabs .fi-tabs-item-label {
+    color: #69464f !important;
+    transition: color .15s ease;
+}
+.founder-copy .fi-tabs .fi-tabs-item:hover .fi-tabs-item-label,
+.founder-copy .fi-tabs .fi-tabs-item.fi-active .fi-tabs-item-label {
+    color: #27272a !important;
+}
+.founder-copy .fi-tabs .fi-tabs-item.fi-active .fi-tabs-item-label {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .35rem;
+}
+.founder-copy .fi-tabs .fi-tabs-item:focus-visible {
+    outline: 1px dashed #712b47;
+    outline-offset: 2px;
+}
+.founder-copy .fi-sc-tabs-tab.fi-active { margin: 0; padding: 0; }
+.founder-copy .fi-sc-tabs-tab .fi-sc-has-gap { gap: 1.25rem; }
+
+/* Extra attributes live on the Filament input wrapper itself. Also cover
+   descendant wrappers and dark/focus variants without touching other editors. */
+.founder-copy .fi-input-wrp,
+.founder-copy :is(.founder-eyebrow, .founder-heading, .founder-body),
+.founder-copy .fi-fo-rich-editor,
+.founder-copy .fi-fo-rich-editor-main,
+.founder-copy .fi-fo-rich-editor-content,
+.founder-copy .tiptap {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    border-radius: 0;
+}
+
+.founder-copy :is(.founder-eyebrow, .founder-heading) :is(input, textarea),
+.founder-copy .founder-body .fi-fo-rich-editor-content,
+.founder-copy .founder-body .tiptap {
+    margin: 0;
+    padding: 0;
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    outline: none !important;
+    caret-color: #712b47;
+    cursor: text;
+    overflow-wrap: anywhere;
+}
+.founder-copy :is(.founder-eyebrow, .founder-heading) :is(input, textarea)::placeholder {
+    color: #69464f;
+    opacity: .8;
+}
+.founder-copy .founder-eyebrow input {
+    color: #3f3f46 !important;
+    font: 600 .75rem/1.5 'Hanken Grotesk', sans-serif;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+.founder-copy .founder-heading textarea {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    resize: none;
+    overflow: hidden;
+    color: #18181b !important;
+    font: 500 2.25rem/1.08 'Playfair Display', Georgia, serif;
+    letter-spacing: -.025em;
+}
+.founder-copy .founder-body .fi-fo-rich-editor-content {
+    min-height: 0;
+    color: #3f3f46 !important;
+    font: 400 1rem/1.75 'Hanken Grotesk', sans-serif;
+}
+.founder-copy .founder-body .tiptap {
+    min-height: 2rem;
+    height: auto;
+    color: #3f3f46 !important;
+    font: inherit;
+}
+.founder-copy .founder-body .tiptap p {
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+}
+.founder-copy .founder-body .tiptap p + p { margin-top: 1.25rem; }
+.founder-copy .founder-body .tiptap strong { color: inherit; font-weight: 700; }
+.founder-copy .founder-body .tiptap em { font-style: italic; }
+.founder-copy .tiptap ::selection,
+.founder-copy :is(input, textarea)::selection { background: #712b4740; color: #18181b; }
+
+/* Only a caret or a fine underline signals editing; the section never repaints. */
+.founder-copy :is(.founder-eyebrow, .founder-heading) :is(input, textarea):focus-visible {
+    text-decoration: underline;
+    text-decoration-color: #712b4766;
+    text-decoration-thickness: 1px;
+    text-underline-offset: .2em;
+}
+
+/* The only floating control is the small Tiptap bubble. */
+.founder-copy .fi-fo-rich-editor-floating-toolbar {
+    border: 0 !important;
+    border-radius: .65rem;
+    background: #27272a !important;
+    box-shadow: 0 5px 16px #18181b24 !important;
+    padding: .2rem;
+    gap: .15rem;
+    z-index: 20;
+}
+.founder-copy .fi-fo-rich-editor-floating-toolbar .fi-fo-rich-editor-tool {
+    color: #f4e3e7 !important;
+    background: transparent;
+    border-radius: .45rem;
+}
+.founder-copy .fi-fo-rich-editor-floating-toolbar .fi-fo-rich-editor-tool .fi-icon { color: inherit !important; }
+.founder-copy .fi-fo-rich-editor-floating-toolbar .fi-fo-rich-editor-tool:hover,
+.founder-copy .fi-fo-rich-editor-floating-toolbar .fi-fo-rich-editor-tool[aria-pressed='true'] {
+    background: #ffffff20 !important;
+    color: white !important;
+}
+
+.founder-history-row { padding-top: .5rem; }
+.founder-history {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    max-width: 100%;
+    padding: .7rem 1.5rem;
+    border: 1px solid #18181b;
+    border-radius: 9999px;
+    color: #18181b;
+    font-size: .75rem;
+    font-weight: 600;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    text-align: center;
+    cursor: default;
+}
+.founder-preview-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .35rem 1rem;
+    color: var(--color-gray-500);
+    font-size: .75rem;
+}
+.founder-preview-meta span { display: inline-flex; align-items: center; gap: .3rem; }
+
+@container (min-width: 680px) {
+    .founder-preview { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .founder-copy { padding: 2rem; }
+}
+@container (min-width: 1000px) {
+    .founder-copy { padding: 3rem; }
+    .founder-copy .founder-heading textarea { font-size: 3rem; }
+    .founder-copy .founder-body .fi-fo-rich-editor-content { font-size: 1.125rem; }
+}

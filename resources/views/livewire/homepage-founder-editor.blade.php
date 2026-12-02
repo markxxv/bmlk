@@ -63,9 +63,9 @@
                 this.saving = true;
                 try { await this.$wire.publish(); } finally { this.saving = false; }
             }
-        }" data-upload-url="{{ route('homepage.founder-upload.start') }}" class="space-y-4">
+        }" data-upload-url="{{ route('homepage.founder-upload.start') }}" class="founder-editor-shell space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <p class="text-sm text-gray-500 dark:text-gray-400">Click any text to edit. Select text to format it. The photo is shared by all languages.</p>
+                <p class="flex min-w-0 items-center gap-2 text-sm text-gray-500 dark:text-gray-400"><x-lucide-pencil-line class="h-4 w-4 shrink-0" /> Click the text to edit it. Select words to format them.</p>
                 <x-filament::button type="button" icon="lucide-check" x-on:click="publish()" x-bind:disabled="uploading || saving" wire:loading.attr="disabled" wire:target="publish">Publish founder section</x-filament::button>
             </div>
 
@@ -90,13 +90,16 @@
                 </div>
 
                 <div class="founder-copy">
-                    <div x-on:paste.capture="if ($event.target.closest('.tiptap')) { $event.preventDefault(); $event.stopPropagation(); document.execCommand('insertText', false, $event.clipboardData.getData('text/plain').slice(0, 900)); }"
+                    <div x-on:paste.capture="if ($event.target.closest('.tiptap')) { $event.preventDefault(); $event.stopPropagation(); document.execCommand('insertText', false, $event.clipboardData.getData('text/plain').slice(0, 900)); } else if ($event.target.closest('.founder-heading')) { $event.preventDefault(); document.execCommand('insertText', false, $event.clipboardData.getData('text/plain').replace(/\s+/g, ' ').slice(0, Math.max(0, 75 - $event.target.value.length + ($event.target.selectionEnd - $event.target.selectionStart)))); }"
                          x-on:drop.capture="if ($event.target.closest('.tiptap')) { $event.preventDefault(); $event.stopPropagation(); }">
                         {{ $this->form }}
                     </div>
-                    <div class="founder-history"><x-lucide-lock class="h-4 w-4" /> Découvrir son histoire</div>
-                    <p class="founder-history-note">Fixed link · Page #6 · Shared photo, separate text for each language.</p>
-                </div>
+                 </div>
+            </div>
+
+            <div class="founder-preview-meta">
+                <span><x-lucide-image class="h-3.5 w-3.5" /> One photo for all languages</span>
+                <span><x-lucide-lock class="h-3.5 w-3.5" /> Story link · Page #6</span>
             </div>
 
             @if ($errors->any())

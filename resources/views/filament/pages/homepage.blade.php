@@ -1,5 +1,6 @@
 <x-filament-panels::page>
     @viteReactRefresh
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&amp;family=Playfair+Display:ital,wght@0,500;0,600;1,500&amp;display=swap">
     <form wire:submit="save" novalidate class="space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="text-sm text-gray-500 dark:text-gray-400">Edit the hero in every language, then publish your changes.</p>
