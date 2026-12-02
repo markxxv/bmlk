@@ -92,6 +92,30 @@ class Product extends Model implements HasMedia
         return round($cents * (100 - $this->discountPercent()) / 100) / 100;
     }
 
+    /**
+     * Price of the initial selection on the public product page.
+     * The last priced option overrides the base price, as in checkout.
+     */
+    public function defaultPurchasePrice(): ?float
+    {
+        $price = $this->price !== null ? (float) $this->price : null;
+
+        foreach ($this->options ?? [] as $option) {
+            if (! is_array($option) || blank(data_get($option, 'id'))) {
+                continue;
+            }
+
+            $choice = collect(data_get($option, 'values', []))->first();
+            $amount = is_array($choice) ? data_get($choice, 'price.amount') : null;
+
+            if (is_numeric($amount)) {
+                $price = (float) $amount;
+            }
+        }
+
+        return $price;
+    }
+
     public static function formatPriceValue(mixed $value): string
     {
         $price = round((float) $value, 2);
