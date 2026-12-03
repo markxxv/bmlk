@@ -8,11 +8,18 @@ namespace App\Services\Invoices;
  */
 class InvoicePdf
 {
-    private const SELLER = 'ELENA SMIRNOVA E.I.';
+    // Legal seller identity: https://blackmilkfrance.com/mentions-legales
+    private const SELLER = 'BLACK MILK';
 
-    private const SELLER_ADDRESS = ['31 Av du Beau Site', '77 400 Lagny – sur – Marne'];
+    private const SELLER_DETAILS = [
+        'EURL au capital de 100 €',
+        '31 avenue du Beau Site',
+        '77400 Lagny-sur-Marne, France',
+        'SIREN : 942 874 439 · RCS Meaux',
+        'TVA : FR24942874439',
+    ];
 
-    private const FOOTER = 'TEL: +33 7 44 83 81 87 / EMAIL: lenanailsmd@gmail.com';
+    private const FOOTER = 'office.blackmilk@gmail.com';
 
     private const X1 = 56.693;
 
@@ -58,8 +65,11 @@ class InvoicePdf
 
         $pdf->image(57.443, 760.780, 287.637, 52.014);
         $pdf->text(346.579, 802.007, self::SELLER, 'OSB', 9);
-        $pdf->text(346.579, 788.523, self::SELLER_ADDRESS[0], 'OS', 9);
-        $pdf->text(346.579, 775.039, self::SELLER_ADDRESS[1], 'OS', 9);
+        $sellerY = 788.523;
+        foreach (self::SELLER_DETAILS as $line) {
+            $pdf->text(346.579, $sellerY, $line, 'OS', 9);
+            $sellerY -= 13.4838;
+        }
         $pdf->text(56.693, 715.227, $inv['title'], 'OSB', 16);
 
         $left = [];
