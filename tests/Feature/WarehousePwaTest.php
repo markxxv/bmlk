@@ -385,6 +385,31 @@ class WarehousePwaTest extends TestCase
         Http::assertSentCount(1);
     }
 
+    public function test_sendcloud_throttling_returns_actionable_english_error(): void
+    {
+        $this->actingAs($this->staff());
+        $order = $this->order([
+            'shipping_country_code' => 'FR',
+            'shipping_option_code' => 'chrono_shop2shop',
+            'shipping_contract_id' => 10,
+            'sendcloud_order_id' => 'sc-100',
+            'shipping_parcel' => ['weight' => ['value' => '0.500', 'unit' => 'kg']],
+        ]);
+        config()->set('services.sendcloud.public_key', 'test-public');
+        config()->set('services.sendcloud.secret_key', 'test-secret');
+        Cache::put('sendcloud.integration_id', 55);
+        Http::fake([
+            'https://panel.sendcloud.sc/api/v3/orders/create-label-sync' => Http::response([
+                'errors' => [['code' => 'throttled', 'detail' => 'Request was throttled.']],
+            ], 429),
+        ]);
+
+        $this->followingRedirects()->post(route('warehouse.orders.create-label', $order->order_number))
+            ->assertOk()->assertSee('Sendcloud is limiting requests.');
+        $this->assertNull($order->fresh()->tracking_number);
+        Http::assertSentCount(1);
+    }
+
     public function test_non_eu_order_shows_customs_instructions_without_buying_label(): void
     {
         $this->actingAs($this->staff());

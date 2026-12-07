@@ -39,13 +39,13 @@ class SendcloudOperationException extends RuntimeException
                 }
                 $pointer = (string) data_get($error, 'source.pointer', '');
                 $field = match (true) {
-                    preg_match('/address|street|house_number/i', $pointer) === 1 => 'shipping address',
                     preg_match('/postal|zip/i', $pointer) === 1 => 'postal code',
                     preg_match('/phone/i', $pointer) === 1 => 'phone number',
                     preg_match('/email/i', $pointer) === 1 => 'email address',
                     preg_match('/weight|dimension/i', $pointer) === 1 => 'parcel weight or dimensions',
                     preg_match('/service_point/i', $pointer) === 1 => 'pickup point',
                     preg_match('/contract|shipping_option/i', $pointer) === 1 => 'shipping method or carrier contract',
+                    preg_match('/address|street|house_number/i', $pointer) === 1 => 'shipping address',
                     default => null,
                 };
                 if ($field !== null) {

@@ -37,6 +37,13 @@
     @if (session('success'))
         <div role="status" class="mb-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
     @endif
+    @error('label')
+        <div role="alert" class="mb-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">
+            <p class="font-bold">Shipping label could not be created</p>
+            <p class="mt-1 leading-relaxed">{{ $message }}</p>
+            <a href="https://app.sendcloud.com/" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block font-semibold underline">Open Sendcloud</a>
+        </div>
+    @enderror
     @if ($errors->any() && ! $errors->has('label'))
         <div role="alert" class="mb-3 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">{{ $errors->first() }}</div>
     @endif
@@ -140,13 +147,6 @@
 
     @if ($order->payment_status === 'paid' && ! $refundSummary['has_whole_refund'])
     <section aria-label="{{ __('Shipping label') }}" class="mt-4">
-        @error('label')
-            <div role="alert" class="mb-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">
-                <p class="font-bold">Shipping label could not be created</p>
-                <p class="mt-1 leading-relaxed">{{ $message }}</p>
-                <a href="https://app.sendcloud.com/" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block font-semibold underline">Open Sendcloud</a>
-            </div>
-        @enderror
         @if ($refundSummary['reserved_cents'] > 0)
             <p class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Some items have been refunded. Verify the parcel contents and weight before purchasing a shipping label.</p>
         @endif

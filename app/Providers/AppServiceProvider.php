@@ -46,7 +46,8 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('warehouse-labels', fn (Request $request) =>
             Limit::perMinute(5)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()))
                 ->response(fn (Request $request, array $headers) =>
-                    redirect()->route('warehouse.orders.show', $request->route('order'))
+                    redirect()->route('warehouse.orders.show', $request->route('order') instanceof \App\Models\Order
+                        ? $request->route('order')->order_number : $request->route('order'))
                         ->withErrors(['label' => 'Too many label requests. Wait at least 60 seconds and check whether a label already exists before trying again.'])
                         ->withHeaders($headers)
                 )
