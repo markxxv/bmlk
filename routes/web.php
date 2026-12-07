@@ -31,6 +31,15 @@ Route::get('/_admin/invoice-exports/{export}/download', InvoiceExportDownloadCon
 // Direct PDF download from the Filament order editor, with admin authorization.
 Route::get('/_admin/orders/{order}/invoice', AdminOrderInvoiceController::class)
     ->middleware('throttle:20,1')->name('admin.orders.invoice');
+// French editorial draft; deliberately independent of the live Page #6.
+Route::get('/_admin/history-preview', static function () {
+    abort_unless(auth()->user()?->is_admin, 404);
+
+    return response()->view('history-preview')
+        ->header('X-Robots-Tag', 'noindex, nofollow')
+        ->header('Cache-Control', 'private, no-store');
+})->name('history.preview');
+
 Route::get('/_admin/homepage-preview', [FrontController::class, 'homepagePreview'])
     ->middleware('auth')->name('homepage.preview');
 Route::get('/_admin/homepage-icons', [FrontController::class, 'homepageIcons'])
