@@ -35,7 +35,9 @@ Route::get('/_admin/orders/{order}/invoice', AdminOrderInvoiceController::class)
 Route::get('/_admin/history-preview', static function () {
     abort_unless(auth()->user()?->is_admin, 404);
 
-    return response()->view('history-preview')
+    return response()->view('history-preview', [
+        'heroTheme' => \App\Support\HomepageSettings::load()['theme'],
+    ])
         ->header('X-Robots-Tag', 'noindex, nofollow')
         ->header('Cache-Control', 'private, no-store');
 })->name('history.preview');
