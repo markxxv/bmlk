@@ -155,6 +155,11 @@ class FrontController extends Controller
         $body = $page->getTranslation('body', $locale, false)
             ?: $page->getTranslation('body', 'fr', false);
 
+        $editorial = $page->usesEditorialTemplate() ? $page->editorialCopy($locale) : null;
+        if ($editorial !== null) {
+            $title = $editorial['title'];
+        }
+
         $metaTitle = $page->getTranslation('meta_title', $locale, false)
             ?: "{$title} | BLACK MILK";
 
@@ -162,7 +167,7 @@ class FrontController extends Controller
 
         if (blank($metaDescription)) {
             $metaDescription = Str::limit(
-                trim(preg_replace('/\\s+/', ' ', strip_tags((string) $body))),
+                trim(preg_replace('/\\s+/', ' ', strip_tags($editorial !== null ? $editorial['lead'].' '.$editorial['intro'].' '.$editorial['body'] : (string) $body))),
                 160,
                 ''
             );
@@ -170,6 +175,18 @@ class FrontController extends Controller
 
         $localizedSlug = $page->getTranslation('slug', $locale, false)
             ?: $page->getTranslation('slug', 'fr', false);
+
+        if ($editorial !== null) {
+            return view('pages.editorial', [
+                'page' => $page,
+                'editorial' => $editorial,
+                'imageUrl' => $page->editorialImageUrl(),
+                'heroTheme' => HomepageSettings::load()['theme'],
+                'metaTitle' => $metaTitle,
+                'metaDescription' => $metaDescription,
+                'canonical' => route('page', ['slug' => $localizedSlug]),
+            ]);
+        }
 
         return view('page', [
             'page' => $page,

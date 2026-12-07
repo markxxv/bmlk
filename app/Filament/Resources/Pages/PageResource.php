@@ -9,6 +9,9 @@ use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\RichEditor;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\SpatieMediaLibraryFileUpload;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -79,6 +82,13 @@ class PageResource extends Resource
                                 Section::make('Visibility')
                                     ->icon('lucide-eye')
                                     ->schema([
+                                        Select::make('template')
+                                            ->label('Template')
+                                            ->options(['default' => 'Standard', 'editorial' => 'Editorial'])
+                                            ->default('default')
+                                            ->required()
+                                            ->live(),
+
                                         Toggle::make('active')
                                             ->label('Active')
                                             ->default(true)
@@ -93,6 +103,20 @@ class PageResource extends Resource
                                             ->default(0)
                                             ->minValue(0)
                                             ->prefixIcon('lucide-list-ordered'),
+                                    ]),
+                                Section::make('Portrait')
+                                    ->icon('lucide-image')
+                                    ->visible(fn (Get $get): bool => $get('template') === 'editorial')
+                                    ->schema([
+                                        SpatieMediaLibraryFileUpload::make('editorial_portrait')
+                                            ->label('Photo')
+                                            ->collection('editorial-portrait')
+                                            ->disk('public')
+                                            ->conversion('editorial')
+                                            ->image()
+                                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                                            ->maxSize(10240)
+                                            ->helperText('Shared by all languages. The original bundled photo is used until a replacement is uploaded.'),
                                     ]),
                             ])
                             ->columnSpan([
@@ -184,12 +208,56 @@ class PageResource extends Resource
                     TextInput::make("title.{$locale}")
                         ->label('Title')
                         ->required($locale === 'fr')
+                        ->label(fn (Get $get): string => $get('template') === 'editorial' ? 'Page title (admin / URL)' : 'Title')
                         ->prefixIcon('lucide-type')
                         ->maxLength(255),
 
                     RichEditor::make("body.{$locale}")
                         ->label('Body')
+                        ->visible(fn (Get $get): bool => $get('template') !== 'editorial')
                         ->columnSpanFull(),
+
+                    TextInput::make("editorial_title.{$locale}")
+                        ->label('Title')
+                        ->visible(fn (Get $get): bool => $get('template') === 'editorial')
+                        ->required(fn (Get $get): bool => $locale === 'fr' && $get('template') === 'editorial')
+                        ->maxLength(255),
+
+                    TextInput::make("editorial_eyebrow.{$locale}")
+                        ->label('Eyebrow')
+                        ->visible(fn (Get $get): bool => $get('template') === 'editorial')
+                        ->maxLength(160),
+
+                    TextInput::make("editorial_lead.{$locale}")
+                        ->label('Opening line')
+                        ->visible(fn (Get $get): bool => $get('template') === 'editorial')
+                        ->maxLength(255),
+
+                    Textarea::make("editorial_intro.{$locale}")
+                        ->label('Introduction')
+                        ->visible(fn (Get $get): bool => $get('template') === 'editorial')
+                        ->rows(7),
+
+                    RichEditor::make("editorial_body.{$locale}")
+                        ->label('Story')
+                        ->visible(fn (Get $get): bool => $get('template') === 'editorial')
+                        ->toolbarButtons(['bold', 'italic', 'h2', 'blockquote', 'undo', 'redo'])
+                        ->columnSpanFull(),
+
+                    Textarea::make("editorial_quote.{$locale}")
+                        ->label('Closing quote')
+                        ->visible(fn (Get $get): bool => $get('template') === 'editorial')
+                        ->rows(3),
+
+                    TextInput::make("editorial_caption.{$locale}")
+                        ->label('Photo caption / alternative text')
+                        ->visible(fn (Get $get): bool => $get('template') === 'editorial')
+                        ->maxLength(255),
+
+                    TextInput::make("editorial_signature.{$locale}")
+                        ->label('Signature')
+                        ->visible(fn (Get $get): bool => $get('template') === 'editorial')
+                        ->maxLength(80),
 
                     Section::make('SEO')
                         ->icon('lucide-search')
