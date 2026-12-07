@@ -43,6 +43,15 @@ class AppServiceProvider extends ServiceProvider
             Limit::perMinute(3)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()))
         );
 
+        RateLimiter::for('warehouse-labels', fn (Request $request) =>
+            Limit::perMinute(5)->by((string) ($request->user()?->getAuthIdentifier() ?? $request->ip()))
+                ->response(fn (Request $request, array $headers) =>
+                    redirect()->route('warehouse.orders.show', $request->route('order'))
+                        ->withErrors(['label' => 'Too many label requests. Wait at least 60 seconds and check whether a label already exists before trying again.'])
+                        ->withHeaders($headers)
+                )
+        );
+
         RateLimiter::for('founder-photo-upload', fn (Request $request) =>
             Limit::perMinute(120)->by('founder-photo:'.($request->user()?->getAuthIdentifier() ?? $request->ip()))
         );

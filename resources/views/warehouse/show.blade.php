@@ -37,7 +37,7 @@
     @if (session('success'))
         <div role="status" class="mb-3 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800">{{ session('success') }}</div>
     @endif
-    @if ($errors->any())
+    @if ($errors->any() && ! $errors->has('label'))
         <div role="alert" class="mb-3 rounded-xl bg-rose-50 px-4 py-3 text-sm font-medium text-rose-800">{{ $errors->first() }}</div>
     @endif
 
@@ -140,6 +140,13 @@
 
     @if ($order->payment_status === 'paid' && ! $refundSummary['has_whole_refund'])
     <section aria-label="{{ __('Shipping label') }}" class="mt-4">
+        @error('label')
+            <div role="alert" class="mb-3 rounded-xl bg-rose-50 p-4 text-sm text-rose-800">
+                <p class="font-bold">Shipping label could not be created</p>
+                <p class="mt-1 leading-relaxed">{{ $message }}</p>
+                <a href="https://app.sendcloud.com/" target="_blank" rel="noopener noreferrer" class="mt-2 inline-block font-semibold underline">Open Sendcloud</a>
+            </div>
+        @enderror
         @if ($refundSummary['reserved_cents'] > 0)
             <p class="mb-3 rounded-xl bg-amber-50 p-3 text-sm text-amber-900">Some items have been refunded. Verify the parcel contents and weight before purchasing a shipping label.</p>
         @endif
@@ -151,12 +158,20 @@
         @elseif ($order->tracking_number)
             <p class="rounded-xl bg-amber-50 p-4 text-sm font-medium text-amber-800">{{ __('Label created, but the PDF is unavailable. Check Sendcloud.') }}</p>
         @elseif (in_array($order->status, ['pending', 'processing'], true) && is_array($order->shipping_parcel))
-            <form method="POST" action="{{ route('warehouse.orders.create-label', $order->order_number) }}" onsubmit="return confirm(@js(__('Create the Sendcloud shipping label? Shipping charges may apply.')));">
-                @csrf
-                <button type="submit" class="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#712B47] px-4 py-4 text-center text-sm font-bold text-white shadow-sm active:opacity-80">
-                    <x-lucide-printer class="size-5 shrink-0" /> {{ __('Create Sendcloud shipping label') }}
-                </button>
-            </form>
+            @if (\App\Http\Controllers\SendcloudController::requiresManualCustoms($order))
+                <div class="rounded-xl bg-amber-50 p-4 text-sm text-amber-900">
+                    <p class="font-bold">Manual customs clearance required</p>
+                    <p class="mt-1 leading-relaxed">{{ \App\Exceptions\SendcloudOperationException::CUSTOMS }}</p>
+                    <a href="https://app.sendcloud.com/" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#712B47] px-4 font-bold text-white">Open Sendcloud <x-lucide-arrow-up-right class="size-4" /></a>
+                </div>
+            @else
+                <form method="POST" action="{{ route('warehouse.orders.create-label', $order->order_number) }}" onsubmit="if (this.dataset.submitting || !confirm('Create the Sendcloud shipping label? Shipping charges may apply.')) return false; this.dataset.submitting = '1'; const button = this.querySelector('button'); button.disabled = true; button.querySelector('span').textContent = 'Creating label…';">
+                    @csrf
+                    <button type="submit" class="flex min-h-14 w-full items-center justify-center gap-3 rounded-2xl bg-[#712B47] px-4 py-4 text-center text-sm font-bold text-white shadow-sm active:opacity-80 disabled:opacity-60">
+                        <x-lucide-printer class="size-5 shrink-0" /> <span>Create Sendcloud shipping label</span>
+                    </button>
+                </form>
+            @endif
         @else
             <p class="rounded-xl bg-zinc-100 p-4 text-sm text-zinc-600">{{ __('Label unavailable for this status or incomplete parcel details.') }}</p>
         @endif

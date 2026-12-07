@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\SendcloudOperationException;
 use App\Models\Country;
 use App\Models\Delivery;
 use App\Models\Order;
@@ -52,7 +53,7 @@ class SendcloudController extends Controller
         $public = (string) config('services.sendcloud.public_key');
         $secret = (string) config('services.sendcloud.secret_key');
         if ($public === '' || $secret === '') {
-            throw new RuntimeException('Sendcloud API credentials missing.');
+            throw new SendcloudOperationException('Sendcloud is not connected. Ask the administrator to check the API credentials.');
         }
         return Http::acceptJson()->asJson()->withBasicAuth($public, $secret)
             ->connectTimeout(4)->timeout(12);
@@ -66,7 +67,7 @@ class SendcloudController extends Controller
                 'path' => $uri, 'status' => $response->status(),
                 'errors' => $response->json('errors') ?? $response->json('message'),
             ]);
-            throw new RuntimeException('Sendcloud HTTP '.$response->status());
+            throw SendcloudOperationException::fromResponse($response);
         }
         return $response->json() ?? [];
     }
@@ -371,14 +372,14 @@ class SendcloudController extends Controller
                 && str_contains(strtolower((string) ($i['webhook_url'] ?? '')), '/api/webhooks/sendcloud')
             ) ?? $integrations->first(fn (array $i): bool => ($i['type'] ?? null) === 'api');
             if (! $match) {
-                throw new RuntimeException('Sendcloud API integration not found.');
+                throw new SendcloudOperationException('Sendcloud integration not found. Ask the administrator to check the API connection.');
             }
             return (int) $match['id'];
         });
     }
 
     // Safe to repeat: Sendcloud upserts by order_id + integration ID.
-    public function syncPaidOrder(Order $order): void
+    public function syncPaidOrder(Order $order, bool $throwOnFailure = false): void
     {
         if ($order->payment_status !== 'paid' || $order->status === 'archived' || $order->sendcloud_order_id) {
             return;
@@ -386,7 +387,7 @@ class SendcloudController extends Controller
         try {
             $package = $order->shipping_parcel;
             if (! is_array($package)) {
-                throw new RuntimeException('Missing confirmed parcel.');
+                throw new SendcloudOperationException('Parcel details are missing. Check the parcel weight and dimensions in Sendcloud before creating a label.');
             }
             $payload = [[
                 'order_id' => (string) $order->id,
@@ -427,12 +428,20 @@ class SendcloudController extends Controller
             $result = $this->call('POST', '/orders', $payload);
             $id = data_get($result, 'data.0.id');
             if (! $id) {
-                throw new RuntimeException('Sendcloud returned no order ID.');
+                throw new SendcloudOperationException('Sendcloud did not confirm the order import. Check Incoming orders in Sendcloud before trying again.');
             }
             $order->forceFill(['sendcloud_order_id' => (string) $id])->save();
         } catch (Throwable $e) {
             Log::error('Sendcloud paid order sync failed', ['order_id' => $order->id, 'error' => $e->getMessage()]);
+            if ($throwOnFailure) {
+                throw $e;
+            }
         }
+    }
+
+    public static function requiresManualCustoms(Order $order): bool
+    {
+        return ! in_array($order->shipping_country_code, self::EU, true);
     }
 
     // Explicit admin action: label creation may incur a carrier charge.
@@ -441,30 +450,30 @@ class SendcloudController extends Controller
         // Avoid simultaneous label purchases from multiple admin requests.
         $lock = Cache::lock('sendcloud-label-'.$order->id, 45);
         if (! $lock->get()) {
-            throw new RuntimeException('Une étiquette est déjà en cours de création.');
+            throw new SendcloudOperationException('A label is already being created. Wait for the current request to finish and refresh the order.');
         }
         try {
             $order->refresh();
             if ($order->status === 'archived') {
-                throw new RuntimeException('Cette commande est archivée.');
+                throw new SendcloudOperationException('This order is archived. Restore it before creating a label.');
             }
             if ($order->tracking_number) {
-                throw new RuntimeException('Une étiquette existe déjà.');
+                throw new SendcloudOperationException('A label already exists. Open or print the existing label instead of buying another one.');
             }
             if ($order->payment_status !== 'paid' || $order->tracking_number) {
-                throw new RuntimeException('Only paid orders without labels can be shipped.');
+                throw new SendcloudOperationException('Payment has not been confirmed. Wait until the order is paid before creating a label.');
             }
             // International customs documents require HS codes, origin and export details.
             // Until the merchant has supplied them, use Sendcloud's panel for non-EU labels.
-            if (! in_array($order->shipping_country_code, self::EU, true)) {
-                throw new RuntimeException('Étiquette hors UE : complétez les formalités douanières dans Sendcloud.');
+            if (self::requiresManualCustoms($order)) {
+                throw new SendcloudOperationException(SendcloudOperationException::CUSTOMS);
             }
             if (! $order->sendcloud_order_id) {
-                $this->syncPaidOrder($order);
+                $this->syncPaidOrder($order, throwOnFailure: true);
                 $order->refresh();
             }
             if (! $order->sendcloud_order_id) {
-                throw new RuntimeException('Order has not been accepted by Sendcloud.');
+                throw new SendcloudOperationException('Sendcloud has not accepted this order. Check Incoming orders in Sendcloud before creating a label.');
             }
 
             $result = $this->call('POST', '/orders/create-label-sync', [
@@ -483,7 +492,7 @@ class SendcloudController extends Controller
 
             $data = data_get($result, 'data.0', []);
             if (empty($data['tracking_number'])) {
-                throw new RuntimeException('Sendcloud label response has no tracking number.');
+                throw new SendcloudOperationException(SendcloudOperationException::UNCERTAIN);
             }
 
             if ($encoded = data_get($data, 'label.file')) {

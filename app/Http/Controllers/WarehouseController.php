@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\SendcloudOperationException;
 use App\Models\Order;
 use App\Models\User;
 use App\Services\OrderRefundService;
@@ -194,11 +195,13 @@ class WarehouseController extends Controller
                 'message' => $exception->getMessage(),
             ]);
 
-            return back()->withErrors(['label' => __('Unable to create the shipping label. Please try again or check Sendcloud.')]);
+            return redirect()->route('warehouse.orders.show', $order->order_number)
+                ->withErrors(['label' => SendcloudOperationException::forOperator($exception)]);
         }
 
         if (! $this->labelExists($order->fresh())) {
-            return back()->withErrors(['label' => __('Shipping label created, but the PDF is unavailable. Check Sendcloud.')]);
+            return redirect()->route('warehouse.orders.show', $order->order_number)
+                ->withErrors(['label' => 'The label was created, but its PDF is unavailable here. Open or print the existing label in Sendcloud. Do not buy another label.']);
         }
 
         return redirect()->route('warehouse.orders.show', $order->order_number)
