@@ -351,8 +351,48 @@ class WarehousePwaTest extends TestCase
 
         $this->get(route('warehouse.orders.label', $order->order_number))->assertOk();
 
+        $this->travel(1)->seconds();
         $this->post(route('warehouse.orders.create-label', $order->order_number))->assertStatus(409);
         Http::assertSentCount(1);
+    }
+
+    public function test_warehouse_can_process_more_than_five_labels_per_minute(): void
+    {
+        $this->freezeTime();
+        $this->actingAs($this->staff());
+        config()->set('services.sendcloud.public_key', 'test-public');
+        config()->set('services.sendcloud.secret_key', 'test-secret');
+        Cache::put('sendcloud.integration_id', 55);
+        Storage::fake('local');
+        $sequence = Http::sequence();
+        for ($i = 1; $i <= 6; $i++) {
+            $sequence->push(['data' => [[
+                'tracking_number' => 'TRK-FAST-'.$i,
+                'label' => ['file' => base64_encode("%PDF-1.4\nWarehouse test\n")],
+            ]]]);
+        }
+        Http::fake(['https://panel.sendcloud.sc/api/v3/orders/create-label-sync' => $sequence]);
+
+        for ($i = 1; $i <= 6; $i++) {
+            $order = $this->order([
+                'shipping_country_code' => 'FR',
+                'shipping_option_code' => 'chrono_shop2shop',
+                'shipping_contract_id' => 10,
+                'sendcloud_order_id' => 'sc-fast-'.$i,
+                'shipping_parcel' => ['weight' => ['value' => '0.500', 'unit' => 'kg']],
+            ]);
+
+            $this->post(route('warehouse.orders.create-label', $order->order_number))
+                ->assertRedirect(route('warehouse.orders.show', $order->order_number))
+                ->assertSessionHasNoErrors();
+            $this->assertSame('TRK-FAST-'.$i, $order->fresh()->tracking_number);
+            if ($i === 1) {
+                $this->post(route('warehouse.orders.create-label', $order->order_number))
+                    ->assertSessionHasErrors(['label' => 'Another label request was just submitted. Wait one second, then try again if the label has not already been created.']);
+            }
+            $this->travel(1)->seconds();
+        }
+        Http::assertSentCount(6);
     }
 
     public function test_label_errors_explain_how_to_correct_the_address(): void
