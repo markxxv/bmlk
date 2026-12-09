@@ -15,6 +15,7 @@ class CoursePurchase extends Model
             'paid_at' => 'datetime',
             'amount_cents' => 'integer',
             'granted_manually' => 'boolean',
+            'account_created' => 'boolean',
         ];
     }
 
