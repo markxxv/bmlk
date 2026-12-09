@@ -343,12 +343,23 @@ class ShopController extends Controller
             2,
         );
 
+        // The promo code is resolved before the shipping quote: free delivery depends on
+        // the goods total after every discount, not on the original cart total.
+        $promoCode = $this->normalizePromoCode((string) ($validated['promo_code'] ?? ''));
+        $influencer = $this->findInfluencerByPromoCode($promoCode);
+
+        if ($promoCode !== '' && ! $influencer) {
+            throw ValidationException::withMessages(['promo_code' => __('Code promotionnel invalide.')]);
+        }
+
+        ['items' => $items, 'discount' => $discountAmount] = $this->applyPromo($items, $influencer);
+
         // Recalculate with the actual parcel and Sendcloud tariff; never trust a quoted price from JS.
         $shipping = app(SendcloudController::class);
         $countryCode = strtoupper($validated['country']);
         $quote = $shipping->options(
             $items, $countryCode, $validated['zip'], $validated['city'],
-            $subtotal,
+            round($subtotal - $discountAmount, 2),
         );
         $delivery = $quote['zone'];
         $selected = collect($quote['options'])->first(fn (array $option): bool =>
@@ -378,27 +389,6 @@ class ShopController extends Controller
         }
         $deliveryCost = $selected['price'];
 
-        $promoCode = $this->normalizePromoCode((string) ($validated['promo_code'] ?? ''));
-        $influencer = $this->findInfluencerByPromoCode($promoCode);
-
-        if ($promoCode !== '' && ! $influencer) {
-            throw ValidationException::withMessages(['promo_code' => __('Code promotionnel invalide.')]);
-        }
-
-        $percent = $influencer ? (float) $influencer->influencer_discount : 0;
-        $discountAmount = 0.0;
-
-        if ($influencer) {
-            $items = $items->map(function (array $item) use ($percent, &$discountAmount): array {
-                $originalCents = (int) round($item['unit_price'] * 100);
-                $discountedCents = (int) round($originalCents * (100 - $percent) / 100);
-                $item['discounted_unit_price'] = $discountedCents / 100;
-                $discountAmount += ($originalCents - $discountedCents) * $item['quantity'] / 100;
-                return $item;
-            });
-        }
-
-        $discountAmount = round($discountAmount, 2);
         $totalAmount = round($subtotal - $discountAmount + $deliveryCost, 2);
 
         // Private browser-only proof for finishing registration after returning
@@ -506,12 +496,40 @@ class ShopController extends Controller
 
     private const PROMO_WHITESPACE = [' ', "\t", "\r", "\n", "\v", "\f", "\u{00A0}", "\u{202F}"];
 
-    private function normalizePromoCode(string $code): string
+    public function normalizePromoCode(string $code): string
     {
         return Str::upper(str_replace(self::PROMO_WHITESPACE, '', $code));
     }
 
-    private function findInfluencerByPromoCode(string $code): ?User
+    /**
+     * Apply a partner promo code to already normalized cart items.
+     *
+     * Single source of truth for the discount: the shipping quote, the order total and
+     * the free-delivery threshold must all use the same amount.
+     *
+     * @return array{items: Collection, discount: float}
+     */
+    public function applyPromo(Collection $items, ?User $influencer): array
+    {
+        if (! $influencer) {
+            return ['items' => $items, 'discount' => 0.0];
+        }
+
+        $percent = (float) $influencer->influencer_discount;
+        $discountAmount = 0.0;
+
+        $items = $items->map(function (array $item) use ($percent, &$discountAmount): array {
+            $originalCents = (int) round($item['unit_price'] * 100);
+            $discountedCents = (int) round($originalCents * (100 - $percent) / 100);
+            $item['discounted_unit_price'] = $discountedCents / 100;
+            $discountAmount += ($originalCents - $discountedCents) * $item['quantity'] / 100;
+            return $item;
+        });
+
+        return ['items' => $items, 'discount' => round($discountAmount, 2)];
+    }
+
+    public function findInfluencerByPromoCode(string $code): ?User
     {
         if (! preg_match('/\A[A-Z0-9_-]{4,32}\z/', $code)) {
             return null;

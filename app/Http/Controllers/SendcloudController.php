@@ -268,6 +268,7 @@ class SendcloudController extends Controller
             'country' => ['required','string','size:2'],
             'zip' => ['required','string','max:30'],
             'city' => ['nullable','string','max:120'],
+            'promo_code' => ['nullable','string','max:128'],
             'cart_items' => ['required','array','min:1'],
             'cart_items.*.product_id' => ['required','integer'],
             'cart_items.*.quantity' => ['required','integer','min:1','max:99'],
@@ -275,14 +276,25 @@ class SendcloudController extends Controller
         ]);
 
         // Server revalidates prices and product options; never trust cart totals from JS.
-        $items = app(ShopController::class)->normalizeItems($validated['cart_items']);
+        $shop = app(ShopController::class);
+        $items = $shop->normalizeItems($validated['cart_items']);
         $subtotal = round($items->sum(fn (array $item): float => $item['line_total']), 2);
-        $result = $this->options($items, strtoupper($validated['country']), $validated['zip'], $validated['city'] ?? null, $subtotal);
+
+        // Free delivery is based on the goods total after all discounts. The promo code is
+        // validated separately in the checkout, so an unknown code here just means no discount
+        // (it must not block the shipping quote); the order itself still rejects invalid codes.
+        $promoCode = $shop->normalizePromoCode((string) ($validated['promo_code'] ?? ''));
+        $influencer = $promoCode !== '' ? $shop->findInfluencerByPromoCode($promoCode) : null;
+        $discount = $shop->applyPromo($items, $influencer)['discount'];
+        $subtotalAfterDiscount = round($subtotal - $discount, 2);
+
+        $result = $this->options($items, strtoupper($validated['country']), $validated['zip'], $validated['city'] ?? null, $subtotalAfterDiscount);
 
         return response()->json([
             'options' => $result['options'],
             'free_from' => $result['zone']->free_from !== null ? (float) $result['zone']->free_from : null,
             'free' => $result['free'],
+            'subtotal_after_discount' => $subtotalAfterDiscount,
             // Repair old localStorage carts using the catalog's verified variant and price.
             'cart_items' => $items->values()->map(function (array $item, int $index) use ($validated): array {
                 $original = $validated['cart_items'][$index] ?? [];
