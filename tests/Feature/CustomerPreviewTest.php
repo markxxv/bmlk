@@ -2,9 +2,12 @@
 
 namespace Tests\Feature;
 
+use App\Models\Course;
+use App\Models\CoursePurchase;
 use App\Models\Order;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Tests\TestCase;
 
 class CustomerPreviewTest extends TestCase
@@ -47,6 +50,69 @@ class CustomerPreviewTest extends TestCase
 
         $this->assertAuthenticatedAs($admin);
         $this->get(route('account.index'))->assertOk()->assertDontSee('Read-only preview');
+    }
+
+    public function test_preview_shows_real_paid_courses_and_private_links_without_allowing_purchases(): void
+    {
+        $admin = User::factory()->create(['is_admin' => true]);
+        $customer = User::factory()->create();
+        $other = User::factory()->create();
+
+        $paid = Course::create([
+            'name' => ['fr' => 'Owned paid course'],
+            'price' => 150,
+            'telegram_channel_url' => 'https://t.me/owned-materials',
+            'telegram_chat_url' => 'https://t.me/owned-chat',
+        ]);
+        $pending = Course::create([
+            'name' => ['fr' => 'Unpaid course'],
+            'price' => 150,
+            'telegram_channel_url' => 'https://t.me/unpaid-materials',
+        ]);
+        $foreign = Course::create([
+            'name' => ['fr' => 'Other customer course'],
+            'price' => 150,
+            'telegram_chat_url' => 'https://t.me/foreign-chat',
+        ]);
+
+        foreach ([[$paid, $customer, 'paid'], [$pending, $customer, 'pending'], [$foreign, $other, 'paid']] as [$course, $owner, $status]) {
+            CoursePurchase::create([
+                'course_id' => $course->id,
+                'user_id' => $owner->id,
+                'email' => $owner->email,
+                'status' => $status,
+                'amount_cents' => 15000,
+                'access_token' => Str::random(64),
+                'paid_at' => $status === 'paid' ? now() : null,
+            ]);
+        }
+
+        $this->actingAs($customer)->get(route('account.courses'))
+            ->assertOk()
+            ->assertSee('Owned paid course')
+            ->assertSee('https://t.me/owned-materials', false)
+            ->assertSee('https://t.me/owned-chat', false)
+            ->assertDontSee('https://t.me/unpaid-materials', false)
+            ->assertDontSee('https://t.me/foreign-chat', false);
+
+        $this->actingAs($admin)
+            ->post(route('customer-preview.start', $customer))
+            ->assertRedirect(route('account.index'));
+
+        $this->get(route('account.courses'))
+            ->assertOk()
+            ->assertSee('Read-only preview')
+            ->assertSee('Owned paid course')
+            ->assertSee('https://t.me/owned-materials', false)
+            ->assertSee('https://t.me/owned-chat', false)
+            ->assertDontSee('Unpaid course')
+            ->assertDontSee('Other customer course')
+            ->assertDontSee('https://t.me/unpaid-materials', false)
+            ->assertDontSee('https://t.me/foreign-chat', false);
+
+        $this->post(route('courses.buy', ['slug' => $pending->slug]))->assertForbidden();
+        $this->assertDatabaseCount('course_purchases', 3);
+        $this->assertAuthenticatedAs($customer);
     }
 
     public function test_customer_preview_is_read_only_and_prevents_payment_and_admin_access(): void
