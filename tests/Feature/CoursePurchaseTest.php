@@ -212,6 +212,30 @@ class CoursePurchaseTest extends TestCase
         $this->get(route('account.courses'))->assertRedirect();
     }
 
+    public function test_purchase_email_includes_only_available_course_links(): void
+    {
+        $user = User::factory()->create(['password' => null]);
+        $purchase = CoursePurchase::create([
+            'user_id' => $user->id, 'email' => $user->email, 'course_id' => $this->course->id,
+            'status' => 'paid', 'amount_cents' => 15000, 'access_token' => str_repeat('c', 64), 'paid_at' => now(),
+        ]);
+
+        foreach ([true, false] as $hasMaterials) {
+            foreach ([true, false] as $hasChat) {
+                $this->course->update([
+                    'telegram_channel_url' => $hasMaterials ? 'https://t.me/wax-materials' : null,
+                    'telegram_chat_url' => $hasChat ? 'https://t.me/wax-chat' : null,
+                ]);
+
+                $html = (new CoursePurchasedMail($purchase->fresh(['course', 'user'])))->render();
+
+                $this->assertSame($hasMaterials, str_contains($html, 'https://t.me/wax-materials'));
+                $this->assertSame($hasChat, str_contains($html, 'https://t.me/wax-chat'));
+                $this->assertStringContainsString(route('password.request', ['locale' => $purchase->locale]), $html);
+            }
+        }
+    }
+
     public function test_a_customer_can_only_own_a_course_once(): void
     {
         $user = User::factory()->create();

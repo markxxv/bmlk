@@ -25,7 +25,15 @@ class CoursePurchasedMail extends Mailable
             with: [
                 'title' => __('Votre formation est prête'),
                 'name' => $user?->name,
-                'bodyText' => __('Merci pour votre achat : « :course » est disponible dans votre espace, avec les liens vers les supports et le chat de la formation.', ['course' => $this->purchase->course->name]),
+                'bodyText' => __('Merci pour votre achat : « :course » est disponible dans votre espace personnel.', ['course' => $this->purchase->course->name]),
+                'additionalActions' => array_values(array_filter([
+                    filled($this->purchase->course->telegram_channel_url)
+                        ? ['url' => $this->purchase->course->telegram_channel_url, 'label' => __('Supports de formation')]
+                        : null,
+                    filled($this->purchase->course->telegram_chat_url)
+                        ? ['url' => $this->purchase->course->telegram_chat_url, 'label' => __('Chat de la formation')]
+                        : null,
+                ])),
                 'actionUrl' => $user && $user->password
                     ? route('account.courses', ['locale' => $this->purchase->locale])
                     : route('password.request', ['locale' => $this->purchase->locale]),

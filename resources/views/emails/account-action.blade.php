@@ -11,6 +11,12 @@
         </p>
     </td></tr>
 
+    @foreach ($additionalActions ?? [] as $action)
+        <tr><td style="padding:16px 32px 0">
+            <x-mail.button :href="$action['url']">{{ $action['label'] }} →</x-mail.button>
+        </td></tr>
+    @endforeach
+
     <tr><td style="padding:30px 32px 0">
         <x-mail.button :href="$actionUrl">{{ $actionLabel }} →</x-mail.button>
         <p style="margin:20px 0 0;color:{{ config('email.colors.muted') }};font-size:12px;line-height:1.8">
