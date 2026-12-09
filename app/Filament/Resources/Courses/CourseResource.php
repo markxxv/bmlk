@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Courses;
 
 use App\Filament\Resources\Courses\Pages;
+use App\Filament\Resources\Courses\RelationManagers\StudentsRelationManager;
 use App\Models\Course;
 use BackedEnum;
 use Filament\Actions\EditAction;
@@ -63,7 +64,7 @@ class CourseResource extends Resource
 
                             Section::make('Learning access (private)')
                                 ->icon('lucide-lock')
-                                ->description('Shown only in the account of customers who bought the course.')
+                                ->description('Available to paying customers in their account and purchase confirmation email.')
                                 ->schema([
                                     TextInput::make('telegram_channel_url')
                                         ->label('Telegram group with the learning materials')
@@ -147,6 +148,13 @@ class CourseResource extends Resource
             ->recordActions([EditAction::make()->icon('lucide-pencil')])
             ->reorderable('sort')
             ->defaultSort('sort');
+    }
+
+    public static function getRelations(): array
+    {
+        return [
+            StudentsRelationManager::class,
+        ];
     }
 
     public static function getPages(): array
