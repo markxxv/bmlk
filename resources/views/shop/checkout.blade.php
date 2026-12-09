@@ -95,28 +95,48 @@
                     return code.replace(/\s+/g, '').toUpperCase();
                 },
 
+                // Promo code the current delivery quote was calculated with. Free delivery depends
+                // on the goods total after discounts, so the quote must follow the promo state.
+                quotedPromoCode: '',
+
+                get appliedPromoCode() {
+                    return this.promoPercent !== null ? this.normalizePromoCode(this.form.promo_code) : '';
+                },
+
                 async updatePromo() {
+                    const settled = await this.resolvePromo();
+                    // A newer input is still being verified; it re-quotes once it settles.
+                    if (!settled) return;
+                    if (this.appliedPromoCode !== this.quotedPromoCode) {
+                        this.updateDeliveryCost({ preserveSelection: true });
+                    }
+                },
+
+                // Returns false when the answer was superseded by newer input.
+                async resolvePromo() {
                     this.promoPercent = null;
                     this.promoError = '';
                     const code = this.normalizePromoCode(this.form.promo_code);
-                    if (!code) return;
+                    if (!code) return true;
 
                     try {
                         const response = await fetch('/api/promo/' + encodeURIComponent(code), {
                             headers: { Accept: 'application/json' },
                         });
-                        if (this.normalizePromoCode(this.form.promo_code) !== code) return;
+                        if (this.normalizePromoCode(this.form.promo_code) !== code) return false;
                         if (!response.ok) {
                             this.promoError = @js(__('Code promotionnel invalide.'));
-                            return;
+                            return true;
                         }
                         const data = await response.json();
-                        if (this.normalizePromoCode(this.form.promo_code) !== code) return;
+                        if (this.normalizePromoCode(this.form.promo_code) !== code) return false;
                         this.form.promo_code = code;
                         this.promoPercent = Number(data.percent);
+                        return true;
                     } catch (error) {
-                        if (this.normalizePromoCode(this.form.promo_code) !== code) return;
+                        if (this.normalizePromoCode(this.form.promo_code) !== code) return false;
                         this.promoError = @js(__('Impossible de vérifier le code.'));
+                        return true;
                     }
                 },
 
@@ -192,10 +212,19 @@
                     }
                 },
 
-                async updateDeliveryCost() {
+                async updateDeliveryCost({ preserveSelection = false } = {}) {
                     this.shippingRevision++;
                     const revision = this.shippingRevision;
                     this.shippingRequest?.abort();
+                    // A promo change only affects prices: keep the carrier and relay point the customer chose.
+                    const previous = preserveSelection && this.selectedShipping ? {
+                        code: this.form.shipping_option,
+                        contractId: Number(this.form.shipping_contract_id),
+                        servicePointId: this.form.service_point_id,
+                        servicePoints: this.servicePoints,
+                    } : null;
+                    const promoCode = this.appliedPromoCode;
+                    this.quotedPromoCode = promoCode;
                     this.shippingOptions = [];
                     this.delivery = null;
                     this.deliveryCost = 0;
@@ -227,6 +256,7 @@
                                 country: this.form.country,
                                 zip: this.form.zip,
                                 city: this.form.city,
+                                promo_code: promoCode,
                                 cart_items: this.$store.cart.items,
                             }),
                         });
@@ -265,8 +295,20 @@
                         }
                         this.shippingOptions = data.options || [];
                         this.delivery = { free_from: data.free_from, free: data.free };
-                        this.selectShipping(this.shippingOptions.find(option => option.type === 'home') ||
-                            this.shippingOptions[0]);
+                        const kept = previous && this.shippingOptions.find(option =>
+                            option.code === previous.code && Number(option.contract_id) === previous.contractId);
+                        if (kept) {
+                            this.form.shipping_option = kept.code;
+                            this.form.shipping_contract_id = kept.contract_id;
+                            this.form.shipping_quoted_price = kept.price;
+                            this.deliveryCost = Number(kept.price);
+                            this.form.service_point_id = previous.servicePointId;
+                            this.servicePoints = previous.servicePoints;
+                            if (kept.type === 'pickup' && !this.servicePoints.length) this.loadPoints();
+                        } else {
+                            this.selectShipping(this.shippingOptions.find(option => option.type === 'home') ||
+                                this.shippingOptions[0]);
+                        }
                     } catch (error) {
                         if (error.name !== 'AbortError' && revision === this.shippingRevision) {
                             this.shippingError = @js(__('Impossible de calculer la livraison.'));
