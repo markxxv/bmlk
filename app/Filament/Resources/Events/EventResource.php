@@ -21,6 +21,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -112,6 +113,12 @@ class EventResource extends Resource
                                             ->label('Address')
                                             ->prefixIcon('lucide-navigation')
                                             ->maxLength(255),
+
+                                        TextInput::make('language')
+                                            ->label('Language')
+                                            ->prefixIcon('lucide-languages')
+                                            ->placeholder('français')
+                                            ->maxLength(60),
                                     ]),
                             ])
                             ->columnSpan([
@@ -157,6 +164,23 @@ class EventResource extends Resource
                                             ->minValue(0)
                                             ->step(0.01)
                                             ->prefix('€'),
+
+                                        TextInput::make('seats')
+                                            ->label('Seats')
+                                            ->numeric()
+                                            ->minValue(0)
+                                            ->prefixIcon('lucide-users'),
+
+                                        Toggle::make('deposit_enabled')
+                                            ->label('30 % deposit allowed')
+                                            ->default(false),
+
+                                        TextInput::make('telegram_url')
+                                            ->label('Telegram group URL')
+                                            ->url()
+                                            ->prefixIcon('lucide-send')
+                                            ->maxLength(2048)
+                                            ->helperText('Private. Can be added later: paid customers receive it by e-mail.'),
 
                                         TextInput::make('ticket_url')
                                             ->label('External ticket URL')
@@ -218,13 +242,12 @@ class EventResource extends Resource
                     ->trueColor('info')
                     ->falseColor('gray'),
 
-                IconColumn::make('active')
-                    ->label('Active')
-                    ->boolean()
-                    ->trueIcon('lucide-circle-check')
-                    ->falseIcon('lucide-circle-x')
-                    ->trueColor('success')
-                    ->falseColor('danger'),
+                TextColumn::make('seats')
+                    ->label('Seats')
+                    ->placeholder('—')
+                    ->alignCenter(),
+
+                ToggleColumn::make('active')->label('Disponible'),
 
                 TextColumn::make('sort')
                     ->label('Order')
