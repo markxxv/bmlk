@@ -219,6 +219,9 @@ $localized = function (): void {
 
     Route::get('/events', [FrontController::class, 'events'])->name('events');
     Route::get('/formations', [FrontController::class, 'formations'])->name('formations');
+    Route::get('/formations/{slug}', [FrontController::class, 'formation'])
+        ->where('slug', '[A-Za-z0-9-]+')
+        ->name('formations.show');
     Route::post('/formations/{slug}/buy', [CourseController::class, 'buy'])
         ->where('slug', '[A-Za-z0-9-]+')
         ->middleware('throttle:10,1')

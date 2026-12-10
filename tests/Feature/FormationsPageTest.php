@@ -18,18 +18,34 @@ class FormationsPageTest extends TestCase
         $this->seed(CourseSeeder::class);
     }
 
-    public function test_formations_page_is_public_and_reads_courses_from_the_database(): void
+    public function test_formations_page_lists_both_wax_manicure_2_courses(): void
     {
         $this->get(route('formations'))
             ->assertOk()
-            ->assertSee('Smirnova School')
-            ->assertSee('WAX MANICURE')
-            ->assertSee('POP-IT ARCHITECT')
-            ->assertSee('INSTAGRAM CREATOR')
-            ->assertSee('storage/')
-            ->assertSee('mailto:office.blackmilk@gmail.com')
-            ->assertSee(route('events'))
-            ->assertSee('Objectifs de la formation');
+            ->assertSee('Smirnova')
+            ->assertSee('CERT_S1026_1397')
+            ->assertSee('700', false)
+            ->assertSee('250', false)
+            ->assertSee(route('formations.show', ['slug' => 'wax-manicure-2-live']), false)
+            ->assertSee(route('formations.show', ['slug' => 'wax-manicure-2']), false)
+            ->assertSee('Documents à')
+            ->assertDontSee('POP-IT ARCHITECT');
+    }
+
+    public function test_course_pages_show_the_approved_programme(): void
+    {
+        $this->get(route('formations.show', ['slug' => 'wax-manicure-2-live']))
+            ->assertOk()
+            ->assertSee('Intitulé et public visé')
+            ->assertSee('Date de mise à jour')
+            ->assertSee('1IDrf_62JKKOoIQN6yGrO5JRQaOrVzCL4', false);
+
+        $this->get(route('formations.show', ['slug' => 'wax-manicure-2']))
+            ->assertOk()
+            ->assertSee('canal Telegram privé')
+            ->assertSee('1hA-k3qDN10p7D37MzN653HSSZ2DTAyNR', false);
+
+        $this->get(route('formations.show', ['slug' => 'pop-it-architect']))->assertNotFound();
     }
 
     public function test_seeder_imports_the_whole_catalogue_once_with_all_translations(): void

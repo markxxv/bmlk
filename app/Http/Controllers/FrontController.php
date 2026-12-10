@@ -90,21 +90,33 @@ class FrontController extends Controller
 
     public function formations(): View
     {
-        $courses = Course::query()->active()->orderBy('sort')->orderBy('id')->get();
-        $onlineCourses = $courses->where('mode', 'online')->values();
+        $pages = config('formation_pages.courses');
+
+        $courses = Course::query()->active()->whereIn('slug', array_keys($pages))
+            ->orderBy('sort')->orderBy('id')->get();
 
         return view('formations', [
-            'onlineCourses' => $onlineCourses,
-            'liveCourses' => $courses->where('mode', 'live')->values(),
-            // The detailed programme belongs to whichever online course carries one.
-            'programmeCourse' => $onlineCourses->first(fn (Course $course): bool => $course->programmeData() !== null),
-            'waxSkins' => config('formations.wax_skins'),
-            'ownedIds' => auth()->check()
-                ? auth()->user()->coursePurchases()->where('status', 'paid')->pluck('course_id')->all()
-                : [],
+            'courses' => $courses,
+            'pages' => $pages,
             'metaTitle' => __('Formations pour prothésistes ongulaires | BLACK MILK'),
-            'metaDescription' => __('Découvrez les formations de la Smirnova School : Wax Manicure, Pop-It Architect, BLACK MILK Instructor et Instagram Creator, en ligne ou en présentiel.'),
+            'metaDescription' => __('Smirnova School, centre de formation BLACK MILK certifié Qualiopi : Wax Manicure 2.0 en présentiel et en ligne avec Elena Smirnova.'),
             'canonical' => route('formations'),
+        ]);
+    }
+
+    public function formation(string $slug): View
+    {
+        $page = config("formation_pages.courses.{$slug}");
+        $course = Course::query()->active()->where('slug', $slug)->first();
+
+        abort_if($page === null || $course === null, 404);
+
+        return view('formation', [
+            'course' => $course,
+            'page' => $page,
+            'metaTitle' => $page['name'][0].' '.$page['name'][1].' · '.__($page['eyebrow']).' | BLACK MILK',
+            'metaDescription' => $page['intro'],
+            'canonical' => route('formations.show', ['slug' => $slug]),
         ]);
     }
 

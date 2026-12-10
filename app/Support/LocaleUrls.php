@@ -14,7 +14,7 @@ class LocaleUrls
     /** Routes that are indexable and therefore get hreflang alternates. */
     private const INDEXABLE = [
         'home', 'shop.index', 'shop.category', 'shop.product', 'delivery.terms',
-        'createurs', 'reparation', 'events', 'formations', 'where-to-buy', 'page',
+        'createurs', 'reparation', 'events', 'formations', 'formations.show', 'where-to-buy', 'page',
     ];
 
     public static function slugs(?array $slugs): void
