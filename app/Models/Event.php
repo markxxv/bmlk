@@ -46,6 +46,8 @@ class Event extends Model
             'starts_at' => 'datetime',
             'ends_at' => 'datetime',
             'price' => 'decimal:2',
+            'seats' => 'integer',
+            'deposit_enabled' => 'boolean',
         ];
     }
 }
