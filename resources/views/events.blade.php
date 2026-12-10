@@ -284,5 +284,23 @@
                 @endif
             </div>
         </section>
+
+        <section class="px-3 pb-20 sm:px-5 lg:px-8 lg:pb-28">
+            <div class="mx-auto max-w-[1560px] rounded-3xl bg-[#F3ECE3] px-6 py-10 sm:px-10 lg:px-14">
+                @if (session('success'))
+                    <p class="mb-5 rounded-2xl bg-white px-5 py-4 text-sm text-zinc-900">{{ session('success') }}</p>
+                @endif
+                <h2 class="font-serif text-2xl font-medium text-zinc-900 sm:text-3xl">{{ __('Pas encore de date dans votre pays') }}</h2>
+                <p class="mt-2 text-sm text-zinc-600">{{ __('Laissez votre e-mail, nous vous écrivons dès qu’une nouvelle date est ouverte.') }}</p>
+
+                <form method="POST" action="{{ route('notify.store') }}" class="mt-5 flex max-w-xl flex-col gap-3 sm:flex-row">
+                    @csrf
+                    <input type="hidden" name="kind" value="dates">
+                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+                    <input type="email" name="email" required placeholder="{{ __('Votre e-mail') }}" class="h-12 flex-1 rounded-full border border-zinc-200 bg-white px-5 text-sm focus:border-accent focus:ring-accent">
+                    <button type="submit" class="inline-flex h-12 items-center justify-center rounded-full bg-zinc-900 px-6 text-xs font-semibold uppercase tracking-widest text-white">{{ __('Me prévenir') }}</button>
+                </form>
+            </div>
+        </section>
     </main>
 </x-layout>
