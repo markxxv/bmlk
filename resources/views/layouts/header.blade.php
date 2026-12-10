@@ -41,7 +41,7 @@
                         </a>
 
                         <a href="{{ route('events') }}" class="group relative py-7 text-xs font-semibold uppercase tracking-widest text-zinc-800" data-blur-reveal-item>
-                            {{ __('Événements') }}
+                            {{ __('Calendrier') }}
                             <span class="absolute inset-x-0 bottom-5 h-px origin-left scale-x-0 bg-bmlk-brand transition-transform duration-300 group-hover:scale-x-100"></span>
                         </a>
                     </nav>
@@ -170,7 +170,7 @@
                     {{ __('Points de vente') }}
                 </a>
                 <a href="{{ route('events') }}" @click="open = false" class="border-b border-[#C98792] py-4 font-serif text-4xl text-zinc-900" data-toggle-reveal-item>
-                    {{ __('Événements') }}
+                    {{ __('Calendrier') }}
                 </a>
                 <a href="{{ route('createurs') }}" @click="open = false" class="py-4 font-serif text-4xl text-zinc-900" data-toggle-reveal-item>
                     {{ __('Créatrices') }}

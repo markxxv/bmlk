@@ -12,6 +12,7 @@ use App\Http\Controllers\ProductRatingController;
 use App\Http\Controllers\ReviewLinkController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\CourseController;
+use App\Http\Controllers\EventBookingController;
 use App\Http\Controllers\StripeController;
 use App\Http\Controllers\WarehouseController;
 use App\Http\Controllers\InvoiceExportDownloadController;
@@ -217,7 +218,14 @@ $localized = function (): void {
     Route::post('/reparation', [RepairController::class, 'submit'])
         ->middleware('throttle:3,1')->name('reparation.submit');
 
-    Route::get('/events', [FrontController::class, 'events'])->name('events');
+    Route::get('/calendrier', [FrontController::class, 'events'])->name('events');
+    Route::get('/events', fn () => redirect()->route('events', [], 301))->name('events.legacy');
+    Route::get('/calendrier/{event}', [EventBookingController::class, 'book'])
+        ->whereNumber('event')->name('calendrier.book');
+    Route::post('/calendrier/{event}/pay', [EventBookingController::class, 'pay'])
+        ->whereNumber('event')->middleware('throttle:10,1')->name('calendrier.pay');
+    Route::get('/calendrier/thanks/{booking}', [EventBookingController::class, 'thanks'])
+        ->whereNumber('booking')->name('calendrier.thanks');
     Route::get('/formations', [FrontController::class, 'formations'])->name('formations');
     Route::post('/formations/{slug}/buy', [CourseController::class, 'buy'])
         ->where('slug', '[A-Za-z0-9-]+')

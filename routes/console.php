@@ -55,3 +55,4 @@ Schedule::command('invoices:build-exports')->everyMinute()->withoutOverlapping(3
 Schedule::command('invoices:prune-exports')->dailyAt('03:30')->timezone('Europe/Paris')->withoutOverlapping(10);
 
 Schedule::call(fn () => \App\Http\Controllers\HomepageFounderUploadController::prune())->daily()->name('homepage-founder-upload-prune')->withoutOverlapping();
+Schedule::command('events:send-telegram-links')->everyFiveMinutes()->withoutOverlapping(5);
