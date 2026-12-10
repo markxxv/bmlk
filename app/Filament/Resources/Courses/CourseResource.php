@@ -22,6 +22,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -139,7 +140,7 @@ class CourseResource extends Resource
                     ->getStateUsing(fn (Course $record): bool => filled($record->telegram_channel_url)),
                 IconColumn::make('telegram_chat_url')->label('Chat')->boolean()
                     ->getStateUsing(fn (Course $record): bool => filled($record->telegram_chat_url)),
-                IconColumn::make('active')->label('Active')->boolean(),
+                ToggleColumn::make('active')->label('Active'),
             ])
             ->filters([
                 SelectFilter::make('mode')->options(['online' => 'Online', 'live' => 'Live']),
