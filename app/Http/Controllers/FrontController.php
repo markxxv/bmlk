@@ -81,8 +81,8 @@ class FrontController extends Controller
     public function events(): View
     {
         return view('events', [
-            'events' => $this->upcomingEvents(),
-            'metaTitle' => __('Événements BLACK MILK | Formations, workshops et rencontres'),
+            'events' => $this->upcomingEvents()->filter(fn (Event $event): bool => $event->starts_at !== null)->values(),
+            'metaTitle' => __('Calendrier BLACK MILK | Formations, workshops et rencontres'),
             'metaDescription' => __('Découvrez les prochaines formations, workshops et rencontres BLACK MILK en France et à l’international.'),
             'canonical' => route('events'),
         ]);

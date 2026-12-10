@@ -9,6 +9,7 @@
             : 'fr';
 
         $eventTypes = $events->pluck('type')->filter()->unique()->values();
+        $eventCountries = $events->pluck('country')->filter(fn ($c) => filled($c) && ! in_array(mb_strtolower(trim($c)), ['—', 'pays à venir'], true))->unique()->values();
 
         $eventTypeLabels = [
             'training' => __('Formations'),
@@ -26,7 +27,7 @@
                         <div class="flex items-center gap-3">
                             <span class="h-px w-8 shrink-0 bg-accent sm:w-10" data-line-reveal data-line-reveal-duration="0.8"></span>
                             <p class="text-[10px] font-semibold uppercase tracking-widest text-accent sm:text-xs" data-reveal data-reveal-y="10" data-reveal-duration="0.7">
-                                {{ __('Événements BLACK MILK') }}
+                                {{ __('Calendrier BLACK MILK') }}
                             </p>
                         </div>
 
@@ -51,7 +52,7 @@
 
         <section class="px-3 pb-20 sm:px-5 sm:pb-24 lg:px-8 lg:pb-28">
             <div
-                x-data="{ filter: 'all' }"
+                x-data="{ filter: 'all', country: 'all' }"
                 class="mx-auto max-w-[1560px] rounded-3xl bg-white px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14 xl:px-16"
             >
                 <div class="flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
@@ -94,6 +95,30 @@
                             </button>
                         @endforeach
                     </div>
+
+                    @if ($eventCountries->count() > 1)
+                        <div class="-mx-2 mt-3 flex gap-2 overflow-x-auto px-2 pb-2">
+                            <button
+                                type="button"
+                                @click="country = 'all'; $nextTick(() => $dispatch('motion-filter-reveal'))"
+                                :class="country === 'all' ? 'bg-[#DDA1AA] text-zinc-900' : 'bg-[#F6ECEE] text-zinc-600 hover:bg-[#EFDDE0]'"
+                                class="shrink-0 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-widest transition"
+                            >
+                                {{ __('Tous les pays') }}
+                            </button>
+
+                            @foreach ($eventCountries as $country)
+                                <button
+                                    type="button"
+                                    @click="country = @js($country); $nextTick(() => $dispatch('motion-filter-reveal'))"
+                                    :class="country === @js($country) ? 'bg-[#DDA1AA] text-zinc-900' : 'bg-[#F6ECEE] text-zinc-600 hover:bg-[#EFDDE0]'"
+                                    class="shrink-0 rounded-full px-5 py-3 text-xs font-semibold uppercase tracking-widest transition"
+                                >
+                                    {{ $country }}
+                                </button>
+                            @endforeach
+                        </div>
+                    @endif
 
                     <div class="mt-8 space-y-3" data-filter-reveal data-filter-reveal-stagger="0.08" data-filter-reveal-duration="0.78" data-filter-reveal-y="18" data-filter-reveal-blur="8" data-filter-reveal-amount="0.12" data-filter-reveal-per-item="true">
                         @foreach ($events as $event)
@@ -140,7 +165,7 @@
 
                             <article
                                 x-cloak
-                                x-show="filter === 'all' || filter === '{{ $event->type }}'"
+                                x-show="(filter === 'all' || filter === '{{ $event->type }}') && (country === 'all' || country === @js((string) $event->country))"
                                 class="grid gap-7 rounded-2xl bg-[#FCF8F4] p-6 sm:p-8 lg:grid-cols-12 lg:items-center"
                                 data-filter-reveal-item
                             >
@@ -208,8 +233,8 @@
 
                                 <div class="flex items-center justify-between gap-4 lg:col-span-2 lg:flex-col lg:items-end">
                                     @if ($event->price !== null)
-                                        <p class="text-sm font-semibold text-zinc-900">
-                                            {{ number_format((float) $event->price, 2, ',', ' ') }} €
+                                        <p class="font-serif text-2xl font-medium text-zinc-900">
+                                            {{ number_format((float) $event->price, 0, ',', "\u{202F}") }}&nbsp;€
                                         </p>
                                     @endif
 
@@ -223,6 +248,24 @@
                                             {{ __('Billets') }}
                                             <x-lucide-arrow-up-right class="h-4 w-4 transition-transform group-hover:-translate-y-1 group-hover:translate-x-1" />
                                         </a>
+                                    @elseif ($event->isBookable())
+                                        @if ($event->isFull())
+                                            <p class="text-xs font-semibold uppercase tracking-widest text-zinc-500">{{ __('Complet') }}</p>
+                                        @else
+                                            @if (($left = $event->seatsLeft()) !== null && $left <= 6)
+                                                <p class="text-xs text-bmlk-brand">{{ trans_choice('Il reste :count place|Il reste :count places', $left) }}</p>
+                                            @endif
+                                            <div class="flex w-full flex-col gap-2">
+                                                @if ($event->deposit_enabled)
+                                                    <a href="{{ route('calendrier.book', ['event' => $event->id, 'kind' => 'deposit']) }}" class="inline-flex h-11 items-center justify-center rounded-full bg-accent px-5 text-[11px] font-semibold uppercase tracking-widest text-white transition hover:bg-accent/90">
+                                                        {{ __('Acompte 30 %') }} · {{ number_format($event->depositCents() / 100, 0, ',', "\u{202F}") }}&nbsp;€
+                                                    </a>
+                                                @endif
+                                                <a href="{{ route('calendrier.book', ['event' => $event->id, 'kind' => 'full']) }}" class="inline-flex h-11 items-center justify-center rounded-full bg-white px-5 text-[11px] font-semibold uppercase tracking-widest text-accent ring-1 ring-accent transition hover:bg-bmlk-soft">
+                                                    {{ __('Payer 100 %') }}
+                                                </a>
+                                            </div>
+                                        @endif
                                     @endif
                                 </div>
                             </article>

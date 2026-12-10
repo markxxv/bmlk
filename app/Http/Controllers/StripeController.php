@@ -259,7 +259,9 @@ class StripeController extends Controller
             'checkout.session.expired',
         ], true) && is_array(data_get($event, 'data.object'))) {
             $object = data_get($event, 'data.object');
-            if (data_get($object, 'metadata.course_purchase_id')) {
+            if (data_get($object, 'metadata.event_booking_id')) {
+                app(\App\Services\EventBookingService::class)->sync($object, $type);
+            } elseif (data_get($object, 'metadata.course_purchase_id')) {
                 app(\App\Services\CoursePurchaseService::class)->sync($object, $type);
             } else {
                 $this->sync($object, $type);
