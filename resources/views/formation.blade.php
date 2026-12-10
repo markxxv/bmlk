@@ -36,7 +36,7 @@
                     </p>
 
                     <div class="mt-8 flex flex-wrap gap-3">
-                        <a href="{{ $signup }}" class="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-accent/90">{{ __('S’inscrire') }}</a>
+                        <x-formation-signup :course="$course" :mailto="$signup" />
                         <a href="{{ $programmeUrl }}" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-xs font-semibold uppercase tracking-widest text-accent transition hover:bg-bmlk-soft">{{ __('Programme PDF') }}</a>
                     </div>
                 </div>
@@ -129,7 +129,7 @@
 
                 <div class="mt-10 flex flex-wrap justify-center gap-3">
                     <a href="{{ $programmeUrl }}" target="_blank" rel="noopener" class="inline-flex h-12 items-center justify-center rounded-full bg-white px-6 text-xs font-semibold uppercase tracking-widest text-accent ring-1 ring-accent transition hover:bg-bmlk-soft">{{ __('Programme PDF') }}</a>
-                    <a href="{{ $signup }}" class="inline-flex h-12 items-center justify-center rounded-full bg-accent px-6 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-accent/90">{{ __('S’inscrire') }}</a>
+                    <x-formation-signup :course="$course" :mailto="$signup" />
                 </div>
             </div>
         </section>
