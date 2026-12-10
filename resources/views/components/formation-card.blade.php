@@ -38,6 +38,10 @@
     <div class="flex flex-1 flex-col p-6 sm:p-7">
         <p class="text-xs font-semibold uppercase tracking-widest text-bmlk-brand">{{ $course->tag }}</p>
 
+        @if (! $isLive && ! $owned && ! $course->isPurchasable())
+            <span class="mt-3 inline-flex self-start rounded-full bg-[#F6ECEE] px-3 py-1 text-[11px] font-semibold text-zinc-900">{{ __('Bientôt disponible') }}</span>
+        @endif
+
         <h3 class="mt-3 font-serif text-2xl font-medium leading-tight text-zinc-900 sm:text-3xl">{{ $course->name }}</h3>
 
         <p class="mt-3 text-sm leading-6 text-zinc-600">{{ $course->description }}</p>
@@ -54,7 +58,7 @@
         @endif
 
         <div class="mt-auto pt-7">
-            <div class="flex items-end justify-between gap-4 border-t border-zinc-100 pt-5">
+            <div @class(['flex items-end justify-between gap-4 border-t border-zinc-100 pt-5', 'hidden' => ! $isLive && ! $owned && ! $course->isPurchasable()])>
                 <div>
                     <p class="text-[11px] font-semibold uppercase tracking-widest text-zinc-400">{{ __('Tarif de la formation') }}</p>
                     <p class="mt-1.5 font-serif text-3xl font-medium leading-none text-zinc-900">{{ $price }}</p>
@@ -79,11 +83,24 @@
                         <x-lucide-arrow-right class="h-4 w-4 transition-transform group-hover/cta:translate-x-1" />
                     </button>
                 </form>
-            @else
-                <a href="mailto:office.blackmilk@gmail.com?subject={{ $subject }}" class="group/cta mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-accent/90">
-                    {{ __('Demander des informations') }}
-                    <x-lucide-arrow-up-right class="h-4 w-4 transition-transform group-hover/cta:-translate-y-0.5 group-hover/cta:translate-x-0.5" />
+            @elseif ($isLive)
+                <a href="{{ route('events') }}" class="group/cta mt-5 inline-flex h-12 w-full items-center justify-center gap-2 rounded-full bg-accent px-5 text-xs font-semibold uppercase tracking-widest text-white transition hover:bg-accent/90">
+                    {{ __('Voir les dates') }}
+                    <x-lucide-arrow-right class="h-4 w-4 transition-transform group-hover/cta:translate-x-1" />
                 </a>
+            @else
+                <form method="POST" action="{{ route('notify.store') }}" class="mt-5 space-y-3">
+                    @csrf
+                    <input type="hidden" name="kind" value="course">
+                    <input type="hidden" name="course_id" value="{{ $course->id }}">
+                    <input type="text" name="website" value="" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true">
+                    <label class="block text-xs font-semibold text-zinc-900">{{ __('Votre e-mail') }}
+                        <input type="email" name="email" required class="mt-1.5 block h-12 w-full rounded-xl border border-zinc-200 bg-white px-4 text-sm font-normal text-zinc-900 focus:border-accent focus:ring-accent">
+                    </label>
+                    <button type="submit" class="inline-flex h-12 w-full items-center justify-center rounded-full border border-zinc-900 px-5 text-xs font-semibold uppercase tracking-widest text-zinc-900 transition hover:bg-zinc-900 hover:text-white">
+                        {{ __('Me prévenir') }}
+                    </button>
+                </form>
             @endif
 
             @if ($pdfUrl)
