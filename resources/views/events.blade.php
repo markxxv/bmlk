@@ -8,6 +8,8 @@
             ? app()->getLocale()
             : 'fr';
 
+        $isAdmin = auth()->user()?->is_admin === true;
+
         $eventTypes = $events->pluck('type')->filter()->unique()->values();
         $eventCountries = $events->pluck('country')->filter(fn ($c) => filled($c) && ! in_array(mb_strtolower(trim($c)), ['—', 'pays à venir'], true))->unique()->values();
 
@@ -69,6 +71,17 @@
                     <p class="text-sm leading-6 text-zinc-500" data-reveal data-reveal-y="12" data-reveal-duration="0.75" data-reveal-delay="0.12">
                         {{ __('Les événements les plus proches sont affichés en premier.') }}
                     </p>
+
+                    @if ($isAdmin)
+                        <div class="flex flex-wrap gap-2">
+                            <a href="{{ \App\Filament\Resources\Events\EventResource::getUrl('create', panel: 'admin') }}" class="inline-flex h-11 items-center gap-2 rounded-full bg-zinc-900 px-5 text-[11px] font-semibold uppercase tracking-widest text-white transition hover:bg-zinc-700">
+                                <x-lucide-plus class="h-4 w-4" /> {{ __('Ajouter une date') }}
+                            </a>
+                            <a href="{{ \App\Filament\Resources\Events\EventResource::getUrl('index', panel: 'admin') }}" class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[11px] font-semibold uppercase tracking-widest text-zinc-900 ring-1 ring-zinc-900 transition hover:bg-zinc-50">
+                                <x-lucide-list class="h-4 w-4" /> {{ __('Toutes les dates') }}
+                            </a>
+                        </div>
+                    @endif
                 </div>
 
                 @if ($events->isNotEmpty())
@@ -198,9 +211,16 @@
                                         </p>
                                     @endif
 
-                                    <p class="mt-4 text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
+                                    <p class="mt-4 inline-flex rounded-full bg-[#EFDDE0] px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-bmlk-brand">
                                         {{ $eventTypeLabels[$event->type] ?? $event->type }}
                                     </p>
+
+                                    @if ($isAdmin)
+                                        <a href="{{ \App\Filament\Resources\Events\EventResource::getUrl('edit', ['record' => $event], panel: 'admin') }}" class="mt-3 flex w-fit items-center gap-1.5 rounded-full bg-zinc-900 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-white transition hover:bg-zinc-700">
+                                            <x-lucide-pencil class="h-3.5 w-3.5" />
+                                            {{ __('Modifier') }}
+                                        </a>
+                                    @endif
                                 </div>
 
                                 <div class="lg:col-span-5">
