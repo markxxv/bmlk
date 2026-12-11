@@ -5,6 +5,17 @@
     :og-image="asset('img/elena.webp')"
 >
     <main>
+        @if (auth()->user()?->is_admin === true)
+            <div class="mx-auto flex max-w-[1560px] flex-wrap gap-2 px-3 pt-5 sm:px-5 lg:px-8">
+                <a href="{{ \App\Filament\Resources\Courses\CourseResource::getUrl('create', panel: 'admin') }}" class="inline-flex h-11 items-center gap-2 rounded-full bg-zinc-900 px-5 text-[11px] font-semibold uppercase tracking-widest text-white transition hover:bg-zinc-700">
+                    <x-lucide-plus class="h-4 w-4" /> {{ __('Ajouter une formation') }}
+                </a>
+                <a href="{{ \App\Filament\Resources\Courses\CourseResource::getUrl('index', panel: 'admin') }}" class="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-[11px] font-semibold uppercase tracking-widest text-zinc-900 ring-1 ring-zinc-900 transition hover:bg-zinc-50">
+                    <x-lucide-list class="h-4 w-4" /> {{ __('Toutes les formations') }}
+                </a>
+            </div>
+        @endif
+
         @if (session('error'))
             <div class="mx-auto mt-5 max-w-[1560px] px-3 sm:px-5 lg:px-8"><p class="rounded-2xl bg-white px-5 py-4 text-sm text-red-600">{{ session('error') }}</p></div>
         @endif
