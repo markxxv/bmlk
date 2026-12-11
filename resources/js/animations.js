@@ -188,7 +188,11 @@ export function initBlurReveal(root = document) {
         const blur = number(container.dataset.blurPixels, 14);
         const y = number(container.dataset.blurY, 22);
         const repeat = !boolean(container.dataset.blurOnce, false);
-        const perItem = boolean(container.dataset.blurPerItem, false);
+        // A tall grid (typical on phones) can never show `amount` of itself at once,
+        // so its single group trigger would never fire and the cards stay invisible.
+        // Such containers reveal item by item instead.
+        const tallForViewport = () => container.getBoundingClientRect().height * amount > window.innerHeight * 0.85;
+        const perItem = boolean(container.dataset.blurPerItem, false) || (targets.length > 1 && tallForViewport());
         const transitions = transitionGuard(targets);
 
         preloadLazyImagesNearViewport(targets);
