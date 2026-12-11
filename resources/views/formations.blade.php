@@ -112,7 +112,7 @@
                     </p>
                 </div>
 
-                <div class="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-8" data-blur-reveal data-blur-stagger="0.1" data-blur-duration="0.8" data-blur-y="20" data-blur-pixels="9">
+                <div class="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-8" data-blur-reveal data-blur-per-item="true" data-blur-stagger="0.1" data-blur-duration="0.8" data-blur-y="20" data-blur-pixels="9">
                     @foreach ($onlineCourses as $course)
                         <x-formation-card :course="$course" :owned="in_array($course->id, $ownedIds)" />
                     @endforeach
@@ -313,7 +313,7 @@
                     </div>
                 </div>
 
-                <div class="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-8" data-blur-reveal data-blur-stagger="0.1" data-blur-duration="0.8" data-blur-y="20" data-blur-pixels="9">
+                <div class="mt-10 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:mt-12 lg:grid-cols-3 lg:gap-8" data-blur-reveal data-blur-per-item="true" data-blur-stagger="0.1" data-blur-duration="0.8" data-blur-y="20" data-blur-pixels="9">
                     @foreach ($liveCourses as $course)
                         <x-formation-card :course="$course" mode="live" />
                     @endforeach
