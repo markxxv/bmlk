@@ -30,6 +30,13 @@
             </div>
         @endif
 
+        @if (auth()->user()?->is_admin === true)
+            <a href="{{ \App\Filament\Resources\Courses\CourseResource::getUrl('edit', ['record' => $course], panel: 'admin') }}" class="absolute right-3 top-3 z-10 flex items-center gap-1.5 rounded-full bg-zinc-900 px-3 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-white transition hover:bg-zinc-700 sm:right-4 sm:top-4">
+                <x-lucide-pencil class="h-3.5 w-3.5" />
+                {{ __('Modifier') }}
+            </a>
+        @endif
+
         <span class="absolute left-3 top-3 rounded-full bg-[#DDA1AA] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-widest text-zinc-900 sm:left-4 sm:top-4 sm:px-4 sm:py-2 sm:text-xs">
             {{ $isLive ? __('En présentiel') : __('En ligne') }}
         </span>
