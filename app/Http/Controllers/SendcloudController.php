@@ -182,6 +182,46 @@ class SendcloudController extends Controller
         ];
     }
 
+    // Diagnostics only: records why Sendcloud tariffs were all discarded for a parcel.
+    private function logRejectedOptions(array $data, array $parcel, string $country, string $zip): void
+    {
+        $reasons = [];
+        foreach ($data as $option) {
+            $f = $option['functionalities'] ?? [];
+            $quote = $option['quotes'][0] ?? [];
+            $why = match (true) {
+                ! is_array($option) => 'invalid',
+                empty($option['contract']['id']) => 'no_contract',
+                ($f['b2c'] ?? false) !== true => 'not_b2c',
+                ($f['tracked'] ?? false) !== true => 'not_tracked',
+                ($f['form_factor'] ?? '') !== 'parcel' => 'form_factor_'.($f['form_factor'] ?? 'none'),
+                ! empty($option['quote_error']) => 'quote_error',
+                $quote === [] => 'no_quote',
+                ! empty($quote['estimated_surcharges']) => 'surcharges',
+                (float) data_get($quote, 'price.total.value', 0) <= 0 => 'no_price',
+                data_get($quote, 'price.total.currency') !== 'EUR' => 'currency',
+                default => 'other',
+            };
+            $reasons[$why][] = ($option['code'] ?? '?').(! empty($option['quote_error'])
+                ? ' ['.mb_substr((string) json_encode($option['quote_error']), 0, 160).']'
+                : '');
+        }
+
+        Log::warning('Sendcloud no shipping options', [
+            'country' => strtoupper($country),
+            'zip' => trim($zip),
+            'weight_kg' => data_get($parcel, 'weight.value'),
+            'dimensions_cm' => $parcel['dimensions'] ?? null,
+            'box' => $parcel['box_name'] ?? null,
+            'estimated_box' => $parcel['estimated'] ?? null,
+            'options_from_sendcloud' => count($data),
+            'rejected_by_reason' => array_map(fn (array $codes): array => [
+                'count' => count($codes),
+                'examples' => array_slice($codes, 0, 3),
+            ], $reasons),
+        ]);
+    }
+
     public function options(Collection|array $items, string $country, string $zip, ?string $city, float $subtotal): array
     {
         $zone = $this->zone($country);
@@ -251,6 +291,7 @@ class SendcloudController extends Controller
             ->concat($all->where('type', 'express')->take(1))->values()->all();
 
         if (empty($options)) {
+            $this->logRejectedOptions($response['data'] ?? [], $parcel, $country, $zip);
             throw ValidationException::withMessages(['shipping_option' => 'Aucun transporteur disponible pour cette adresse.']);
         }
 
