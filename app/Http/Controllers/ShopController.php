@@ -226,27 +226,32 @@ class ShopController extends Controller
             ->map(fn (mixed $id): int => (int) $id)
             ->values();
 
+        // Per-line reasons let the cart show exactly what disappeared instead of failing as a whole.
+        $unavailable = [];
+        foreach ($validated['cart_items'] ?? [] as $index => $item) {
+            if (! $availableIds->contains((int) $item['product_id'])) {
+                $unavailable[$index] = 'product_off';
+            }
+        }
+
         $cartItems = collect($validated['cart_items'] ?? [])
-            ->filter(fn (array $item): bool => $availableIds->contains((int) $item['product_id']));
+            ->filter(fn (array $item, int $index): bool => ! isset($unavailable[$index]));
 
         $invalidBoxIndexes = [];
         try {
             $normalized = $this->normalizeItems($cartItems->all());
-        } catch (ValidationException $exception) {
-            if (! isset($exception->errors()['box_gels'])) {
-                throw $exception;
-            }
-
-            // A stale configuration must not block other valid cart lines.
+        } catch (ValidationException) {
+            // One stale line (removed option, missing price, changed box) must not block the others.
             $normalized = collect();
             foreach ($cartItems as $index => $item) {
                 try {
                     $normalized->put($index, $this->normalizeItems([$item])->first());
                 } catch (ValidationException $lineException) {
-                    if (! isset($lineException->errors()['box_gels'])) {
-                        throw $lineException;
+                    if (isset($lineException->errors()['box_gels'])) {
+                        $invalidBoxIndexes[] = $index;
+                    } else {
+                        $unavailable[$index] = 'option_gone';
                     }
-                    $invalidBoxIndexes[] = $index;
                 }
             }
         }
@@ -256,6 +261,7 @@ class ShopController extends Controller
             'available_ids' => $availableIds,
             'cart_prices' => (object) $prices,
             'invalid_box_indexes' => $invalidBoxIndexes,
+            'unavailable' => collect($unavailable)->map(fn (string $reason, int $index): array => ['index' => $index, 'reason' => $reason])->values()->all(),
             'box_gels' => (object) $normalized->filter(fn (array $item): bool => isset($item['box_gels']))->map(fn (array $item): array => $item['box_gels'])->all(),
             'box_message' => __('La composition de votre coffret a changé. Sélectionnez à nouveau vos gels.'),
             'prices_message' => __('Les variantes et les prix du panier ont été actualisés. Vérifiez votre sélection.'),

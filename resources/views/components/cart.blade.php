@@ -33,7 +33,9 @@
         </div>
 
         <div class="flex-1 overflow-y-auto">
-            <div x-show="$store.cart.availabilityNotice" x-cloak role="status" aria-live="polite" class="mx-5 mt-4 rounded-xl bg-[#F3E4E7] px-4 py-3 text-sm text-bmlk-brand" x-text="$store.cart.availabilityNotice"></div>
+            <div x-show="$store.cart.availabilityNotice && !$store.cart.availabilityError" x-cloak role="status" aria-live="polite" class="mx-5 mt-4 rounded-xl bg-[#F3E4E7] px-4 py-3 text-sm text-bmlk-brand" x-text="$store.cart.availabilityNotice"></div>
+            <x-cart-availability-alert context="drawer" class="mx-5 mt-4" />
+            <x-cart-unavailable-panel class="mx-5 mt-4" />
             <template x-if="$store.cart.items.length === 0">
                 <div class="flex h-full flex-col items-center justify-center px-6 py-16 text-center" data-toggle-reveal-item>
                     <span class="flex h-14 w-14 items-center justify-center rounded-full bg-zinc-50 text-zinc-300">
@@ -52,7 +54,7 @@
 
             <div class="px-6 py-4">
                 <template x-for="item in $store.cart.items" :key="item.id">
-                    <article class="grid grid-cols-[72px_1fr_auto] gap-4 border-b border-zinc-100 py-4 last:border-b-0" data-toggle-reveal-item>
+                    <article :class="$store.cart.isUnavailable(item.id) ? 'opacity-50' : ''" class="grid grid-cols-[72px_1fr_auto] gap-4 border-b border-zinc-100 py-4 last:border-b-0" data-toggle-reveal-item>
                         <a
                             :href="item.url"
                             @click="$store.cart.close()"
@@ -68,6 +70,8 @@
                                 class="block truncate text-sm font-medium text-zinc-900 transition hover:text-zinc-600"
                                 x-text="item.name"
                             ></a>
+
+                            <p x-show="$store.cart.isUnavailable(item.id)" x-cloak class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-bmlk-brand">{{ __('Indisponible') }}</p>
 
                             <template x-if="item.options?.length">
                                 <div class="mt-1 space-y-0.5">

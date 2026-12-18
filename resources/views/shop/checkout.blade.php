@@ -146,6 +146,10 @@
                         // Rechecking an unchanged cart must not discard the selected shipping method.
                         if (!checking && !this.isCalculating && !this.shippingOptions.length) this.updateDeliveryCost();
                     });
+                    // "Continuer quand même" flips availabilityChecked without a new check.
+                    this.$watch('$store.cart.availabilityChecked', checked => {
+                        if (checked && !this.$store.cart.checkingAvailability && !this.isCalculating && !this.shippingOptions.length) this.updateDeliveryCost();
+                    });
                     try {
                         const saved = JSON.parse(localStorage.getItem('bm_unpaid_order') || 'null');
                         if (saved?.number && saved?.url) this.savedOrder = saved;
@@ -360,11 +364,18 @@
                         this.isSubmitting = true;
                         const availability = await this.$store.cart.refreshAvailability();
                         this.isSubmitting = false;
-                        if (!availability.ok) {
-                            this.errors.general = this.$store.cart.availabilityNotice;
+                        if (!availability.ok && !availability.unverified) {
+                            // The alert above lists the next steps; keep the form usable.
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
                             return;
                         }
-                        if (availability.removed || availability.changed) {
+                        if (availability.ok && availability.removed) {
+                            // The panel at the top lists what is gone and asks for confirmation.
+                            this.errors.cart_items = [@js(__('Retirez les articles indisponibles pour continuer.'))];
+                            window.scrollTo({ top: 0, behavior: 'smooth' });
+                            return;
+                        }
+                        if (availability.ok && availability.changed) {
                             this.cartNotice = this.$store.cart.availabilityNotice;
                             this.errors.cart_items = [this.cartNotice];
                             return;
@@ -439,8 +450,8 @@
                             if (data.errors?.cart_items) {
                                 const availability = await this.$store.cart.refreshAvailability();
                                 if (availability.removed) {
-                                    this.cartNotice = this.$store.cart.availabilityNotice;
-                                    this.errors.cart_items = [this.cartNotice];
+                                    this.errors.cart_items = [@js(__('Retirez les articles indisponibles pour continuer.'))];
+                                    window.scrollTo({ top: 0, behavior: 'smooth' });
                                 }
                             }
                             return;
@@ -486,7 +497,9 @@
             </div>
 
             <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_390px] lg:items-start xl:grid-cols-[minmax(0,1fr)_420px] xl:gap-8">
-                <div x-show="$store.cart.availabilityNotice" x-cloak role="status" aria-live="polite" class="lg:col-span-2 rounded-2xl bg-[#F3E4E7] px-5 py-4 text-sm text-bmlk-brand" x-text="$store.cart.availabilityNotice"></div>
+                <div x-show="$store.cart.availabilityNotice && !$store.cart.availabilityError" x-cloak role="status" aria-live="polite" class="lg:col-span-2 rounded-2xl bg-[#F3E4E7] px-5 py-4 text-sm text-bmlk-brand" x-text="$store.cart.availabilityNotice"></div>
+                <x-cart-availability-alert context="checkout" class="lg:col-span-2" />
+                <x-cart-unavailable-panel class="lg:col-span-2" />
                 <form @submit.prevent="submit()" class="min-w-0 rounded-3xl bg-white px-5 py-7 sm:px-9 sm:py-9 lg:px-10 lg:py-10">
                     <section class="border-b border-zinc-100 pb-9 sm:pb-10">
                         <div class="flex items-center gap-3">
@@ -830,6 +843,14 @@
                         <p x-show="errors.cart_items" x-text="errors.cart_items?.[0]" class="mt-2 text-xs text-red-500"></p>
                         <p x-show="errors.general" x-text="errors.general" class="mt-2 text-xs text-red-500"></p>
 
+                        <p x-show="$store.cart.availabilityError && !$store.cart.availabilityUnverified" x-cloak class="mt-5 text-xs leading-5 text-zinc-500">
+                            {{ __('Le panier n’a pas pu être vérifié.') }}
+                            <button type="button" @click="$store.cart.refreshAvailability()" class="font-medium text-bmlk-brand underline underline-offset-4">{{ __('Réessayer') }}</button>
+                            <span x-show="$store.cart.availabilityError === 'network'">
+                                · <button type="button" @click="$store.cart.proceedUnverified()" class="font-medium text-bmlk-brand underline underline-offset-4">{{ __('Continuer quand même') }}</button>
+                            </span>
+                        </p>
+
                         <button
                             type="submit"
                             :disabled="isSubmitting || isCalculating || (!paymentRetryUrl && ($store.cart.checkingAvailability || !$store.cart.availabilityChecked)) || ($store.cart.items.length === 0 && !paymentRetryUrl) || (!paymentRetryUrl && !selectedShipping)"
@@ -882,11 +903,12 @@
 
                     <div class="mt-6 divide-y divide-zinc-100">
                         <template x-for="item in $store.cart.items" :key="item.id">
-                            <article class="grid grid-cols-[60px_minmax(0,1fr)_auto] gap-3 py-4 first:pt-0 sm:grid-cols-[72px_minmax(0,1fr)_auto] sm:gap-4">
+                            <article :class="$store.cart.isUnavailable(item.id) ? 'opacity-50' : ''" class="grid grid-cols-[60px_minmax(0,1fr)_auto] gap-3 py-4 first:pt-0 sm:grid-cols-[72px_minmax(0,1fr)_auto] sm:gap-4">
                                 <img :src="item.image" :alt="item.name" class="h-[60px] w-[60px] rounded-xl bg-zinc-50 object-cover sm:h-[72px] sm:w-[72px]">
 
                                 <div class="min-w-0">
                                     <p class="truncate text-sm font-medium text-zinc-900" x-text="item.name"></p>
+                                    <p x-show="$store.cart.isUnavailable(item.id)" x-cloak class="mt-1 text-[11px] font-semibold uppercase tracking-wider text-bmlk-brand">{{ __('Indisponible') }}</p>
 
                                     <template x-if="item.options?.length">
                                         <div class="mt-1 space-y-0.5">
